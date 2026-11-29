@@ -123,12 +123,14 @@ function SiteDemo({ project, lang, url }: { project: Project; lang: Lang; url: s
 }
 
 /** A short recorded run-through. preload="none" and no autoplay: it downloads only when the visitor presses play. */
-function VideoDemo({ project, lang, src, poster, caption }: { project: Project; lang: Lang; src: string; poster: string; caption: string }) {
+function VideoDemo({ project, lang, src, poster, caption, captions }: { project: Project; lang: Lang; src: string; poster: string; caption: string; captions?: string }) {
   return (
     <figure className="demo-video">
-      {/* screen recordings with no audio track: nothing is spoken, so there is nothing to caption; figcaption describes what it shows */}
-      <video controls muted preload="none" playsInline poster={asset(poster)} aria-label={named('demo.video', lang, project.titulo[lang])}>
+      {/* silent screen recordings stay muted and need no captions; a narrated video plays with sound and carries its WebVTT track (spoken in Portuguese) */}
+      {/* eslint-disable-next-line jsx-a11y/media-has-caption -- the track is conditional: only a silent recording (muted, no audio) goes without one */}
+      <video controls muted={!captions} preload="none" playsInline poster={asset(poster)} aria-label={named('demo.video', lang, project.titulo[lang])}>
         <source src={asset(src)} type={src.endsWith('.webm') ? 'video/webm' : 'video/mp4'} />
+        {captions && <track kind="captions" src={asset(captions)} srcLang="pt" label="Português" default />}
       </video>
       <figcaption>{caption}</figcaption>
     </figure>
@@ -145,7 +147,7 @@ export function Demo({ project, lang }: Props) {
       {demo.tipo === 'site' ? (
         <SiteDemo project={project} lang={lang} url={demo.url} />
       ) : (
-        <VideoDemo project={project} lang={lang} src={demo.src} poster={demo.poster} caption={demo.legenda[lang]} />
+        <VideoDemo project={project} lang={lang} src={demo.src} poster={demo.poster} caption={demo.legenda[lang]} captions={demo.legendas} />
       )}
     </section>
   )

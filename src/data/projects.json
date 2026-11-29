@@ -647,6 +647,232 @@
     }
   },
   {
+    "id": "to-saindo",
+    "categoria": "Hackathons",
+    "capa": "projetos/to-saindo/cover.webp",
+    "fundo": "projetos/to-saindo/backdrop.webp",
+    "titulo": {
+      "pt": "Tô saindo",
+      "en": "Tô saindo"
+    },
+    "resumo": {
+      "pt": "Mapa colaborativo do Rio que mostra o que acontece em cada bairro e avisa a hora de sair, com agentes de IA conferindo tudo. Feito em um dia no Builders Day.",
+      "en": "A collaborative map of Rio that shows what is happening in each neighborhood and tells you when to leave, with AI agents checking everything. Built in one day at Builders Day."
+    },
+    "proposito": {
+      "pt": "Juntar num lugar só o que hoje está espalhado em vários apps e grupos de WhatsApp (tiroteio, chuva, trânsito, árvore caída), sempre com fonte, horário e nível de confiança.",
+      "en": "Bring together in one place what is scattered across apps and WhatsApp groups today (shootings, rain, traffic, fallen trees), always with source, time and confidence level."
+    },
+    "papel": {
+      "pt": "Time de 3 (3 Builders): front-end do site e do app, com a direção visual. Dados, agentes e worker ficaram com os colegas.",
+      "en": "Team of 3 (3 Builders): front-end of the site and the app, plus the visual direction. Data, agents and the worker were handled by teammates."
+    },
+    "stack": [
+      "Next.js",
+      "TypeScript",
+      "Supabase",
+      "Claude",
+      "MapLibre"
+    ],
+    "status": "no-ar",
+    "links": [
+      {
+        "label": "Site",
+        "url": "https://to-saindo.vercel.app"
+      },
+      {
+        "label": "GitHub",
+        "url": "https://github.com/jpedroferreira07/to-saindo"
+      }
+    ],
+    "funcionalidades": [
+      {
+        "pt": "Mapa e Feed com as ocorrências ativas do Rio, filtro por tipo e bairro e \"perto de mim\".",
+        "en": "Map and Feed with the active incidents in Rio, filtered by type and neighborhood, plus \"near me\"."
+      },
+      {
+        "pt": "Cada ocorrência mostra fonte, horário e selo de confiança, e expira sozinha.",
+        "en": "Every incident shows its source, time and a confidence badge, and expires on its own."
+      },
+      {
+        "pt": "Reportar: qualquer pessoa marca no mapa o que viu e o agente de triagem publica ou recusa.",
+        "en": "Report: anyone can mark what they saw on the map and the triage agent publishes or rejects it."
+      },
+      {
+        "pt": "Como chegar: rota de A até B com as ocorrências a até 500 m do caminho.",
+        "en": "Directions: a route from A to B with the incidents within 500 m of the path."
+      },
+      {
+        "pt": "Seu trajeto de hoje: o agente de rotas compara alternativas e manda um push com a hora de sair.",
+        "en": "Your trip today: the route agent compares alternatives and sends a push with when to leave."
+      },
+      {
+        "pt": "Aba Assistente que responde sobre o feed, citando fonte e horário.",
+        "en": "An Assistant tab that answers about the feed, citing source and time."
+      }
+    ],
+    "comoFunciona": [
+      {
+        "pt": "Coletores buscam chuva (Alerta Rio), tiroteios (Fogo Cruzado) e notícias, e gravam as ocorrências no Supabase.",
+        "en": "Collectors fetch rain (Alerta Rio), shootings (Fogo Cruzado) and news, and save the incidents to Supabase."
+      },
+      {
+        "pt": "O app mostra tudo no mapa e no feed, e novas ocorrências aparecem ao vivo, sem recarregar.",
+        "en": "The app shows everything on the map and feed, and new incidents appear live, with no reload."
+      },
+      {
+        "pt": "Um worker roda três agentes de IA: triagem dos reportes, rotas com push e assistente.",
+        "en": "A worker runs three AI agents: report triage, routes with push, and the assistant."
+      },
+      {
+        "pt": "Os números (hora de sair, duração) são calculados pelo sistema, e o servidor revisa o texto do agente antes de salvar.",
+        "en": "The numbers (departure time, duration) are computed by the system, and the server checks the agent's text before saving."
+      }
+    ],
+    "ferramentas": [
+      {
+        "grupo": {
+          "pt": "App web",
+          "en": "Web app"
+        },
+        "itens": [
+          "TypeScript",
+          "Next.js 16",
+          "React 19",
+          "GSAP",
+          "PWA instalável"
+        ]
+      },
+      {
+        "grupo": {
+          "pt": "Mapa e rotas",
+          "en": "Map and routing"
+        },
+        "itens": [
+          "MapLibre GL",
+          "OpenFreeMap",
+          "OpenRouteService",
+          "Nominatim e ViaCEP"
+        ]
+      },
+      {
+        "grupo": {
+          "pt": "Dados e tempo real",
+          "en": "Data and realtime"
+        },
+        "itens": [
+          "Supabase (Postgres, Auth, Realtime, RLS)",
+          "Web Push com VAPID",
+          "zod"
+        ]
+      },
+      {
+        "grupo": {
+          "pt": "Agentes de IA",
+          "en": "AI agents"
+        },
+        "itens": [
+          "Claude Haiku 5.5",
+          "SDK do pi (@earendil-works/pi-coding-agent)",
+          "ferramentas próprias, sem acesso a arquivos nem terminal"
+        ]
+      },
+      {
+        "grupo": {
+          "pt": "Fontes de dados",
+          "en": "Data sources"
+        },
+        "itens": [
+          "Alerta Rio",
+          "Fogo Cruzado",
+          "RSS de notícias",
+          "Data.Rio"
+        ]
+      },
+      {
+        "grupo": {
+          "pt": "Testes e vídeo",
+          "en": "Testing and video"
+        },
+        "itens": [
+          "Vitest",
+          "ESLint",
+          "Remotion (vídeo da demonstração)"
+        ]
+      }
+    ],
+    "metodologia": [
+      {
+        "pt": "Hackathon de um dia, com o time dividido em três frentes (dados, agentes e front-end) e planos escritos como especificação para os assistentes de código.",
+        "en": "One-day hackathon, with the team split into three tracks (data, agents and front-end) and plans written as specs for the coding assistants."
+      },
+      {
+        "pt": "Ideia, pesquisa das fontes, direção visual e sons foram preparados antes do evento, sem código. Todo o código foi escrito no dia.",
+        "en": "The idea, source research, visual direction and sounds were prepared before the event, with no code. All code was written on the day."
+      },
+      {
+        "pt": "Segurança: RLS em todas as tabelas, chaves só no servidor, entradas validadas com zod, limite de reportes por aparelho e proteção contra injeção de prompt nos textos de terceiros.",
+        "en": "Security: RLS on every table, keys only on the server, inputs validated with zod, a per-device report limit and prompt-injection protection for third-party text."
+      },
+      {
+        "pt": "Privacidade: o agente nunca recebe nome nem coordenadas da pessoa, e a triagem remove dados pessoais e descrição de suspeitos.",
+        "en": "Privacy: the agent never receives the person's name or coordinates, and triage strips personal data and descriptions of suspects."
+      },
+      {
+        "pt": "Plano B por regra: se o agente falhar, o worker escolhe a rota mais rápida que evita ocorrências graves e o aviso sai do mesmo jeito.",
+        "en": "Rule-based fallback: if the agent fails, the worker picks the fastest route that avoids serious incidents and the alert still goes out."
+      },
+      {
+        "pt": "Lint, checagem de tipos, testes e build antes de cada commit, com commits em português.",
+        "en": "Lint, type checks, tests and build before every commit, with commit messages in Portuguese."
+      }
+    ],
+    "desafios": {
+      "pt": "O mais difícil foi dar confiança a um agente: o modelo errou uma hora de saída em um teste. A solução foi calcular os números no sistema e fazer o servidor recusar qualquer resumo que cite uma hora diferente, deixando o agente só com o texto e a escolha entre rotas.",
+      "en": "The hardest part was trusting an agent: the model got a departure time wrong in a test. The fix was to compute the numbers in the system and have the server reject any summary that cites a different time, leaving the agent only the text and the choice between routes."
+    },
+    "galeria": [
+      {
+        "src": "projetos/to-saindo/shot-1.webp",
+        "alt": {
+          "pt": "Mapa do Rio com as ocorrências ativas e o detalhe de uma delas, com fonte e confiança",
+          "en": "Map of Rio with the active incidents and the detail of one, with source and confidence"
+        }
+      },
+      {
+        "src": "projetos/to-saindo/shot-2.webp",
+        "alt": {
+          "pt": "Feed de ocorrências e a tela de Reportar",
+          "en": "Incident feed and the Report screen"
+        }
+      },
+      {
+        "src": "projetos/to-saindo/shot-3.webp",
+        "alt": {
+          "pt": "Rota da Barra ao Centro com a ocorrência no caminho e a aba Assistente respondendo",
+          "en": "Route from Barra to the Centre with the incident on the way, and the Assistant tab answering"
+        }
+      },
+      {
+        "src": "projetos/to-saindo/shot-4.webp",
+        "alt": {
+          "pt": "Página inicial do Tô saindo com o painel de LED e as quatro categorias",
+          "en": "Tô saindo home page with the LED panel and the four categories"
+        }
+      }
+    ],
+    "demo": {
+      "tipo": "video",
+      "src": "projetos/to-saindo/demo.mp4",
+      "poster": "projetos/to-saindo/demo.webp",
+      "legendas": "projetos/to-saindo/demo.vtt",
+      "legenda": {
+        "pt": "Vídeo de 1 minuto, com narração e legenda, mostrando mapa, feed, rota, reporte e assistente no app real.",
+        "en": "One-minute video, narrated and captioned, showing the map, feed, route, report and assistant in the real app."
+      }
+    }
+  },
+  {
     "id": "orquestrador",
     "categoria": "IA e Agentes",
     "capa": "projetos/orquestrador/cover.webp",

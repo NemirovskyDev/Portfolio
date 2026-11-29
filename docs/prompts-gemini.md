@@ -31,6 +31,10 @@ Backdrop:
 Horizontal 16:9 cinematic split-screen design studio: the left half is a moody dark workspace with neon-edged monitors, the right half is a bright minimalist workspace with white surfaces, divided in the middle by a vertical beam of amber light (#F5B83D). Near-black blue shadows (#07080D), wide-angle lens, subtle haze, film grain. No readable text on screens, no logos, no watermark.
 ```
 
+## Tô saindo: `public/projetos/to-saindo/`
+
+Sem prompt do Gemini: a capa e o fundo são recortes das ilustrações do próprio app (`public/fundos/` do repositório to-saindo, geradas na direção visual dele), e os prints e o vídeo (`demo.mp4` com legenda `demo.vtt`) vêm das telas reais do app.
+
 ## Tabbit: `public/projetos/tabbit/`
 
 Cover:

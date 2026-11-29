@@ -229,6 +229,18 @@ describe('ProjectModal', () => {
       expect(el).toHaveProperty('muted', true)
       expect(el).toHaveAttribute('controls')
       expect(screen.getByText('O que o vídeo mostra')).toBeInTheDocument()
+      expect(el.querySelector('track')).toBeNull()
+    })
+
+    it('a narrated video plays with sound and carries its Portuguese captions track', () => {
+      const demo = { tipo: 'video' as const, src: 'projetos/x/demo.mp4', poster: 'projetos/x/demo.webp', legendas: 'projetos/x/demo.vtt', legenda: { pt: 'Com voz', en: 'With voice' } }
+      renderWithState(<ProjectModal project={{ ...reveste, demo }} onClose={() => {}} />)
+      const el = document.querySelector('video')!
+      expect(el).toHaveProperty('muted', false)
+      const track = el.querySelector('track')!
+      expect(track).toHaveAttribute('kind', 'captions')
+      expect(track).toHaveAttribute('srclang', 'pt')
+      expect(track.getAttribute('src')).toContain('projetos/x/demo.vtt')
     })
   })
 

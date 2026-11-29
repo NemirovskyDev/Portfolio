@@ -34,6 +34,7 @@ HUES = {  # degrees, per project in chapter order (see CATEGORY_ORDER in src/lib
     "pkz": 230,  # indigo: PKZ's dark navy brand
     "chat-amigos": 290,  # purple: the violet glow of its backdrop
     "tabbit": 150,  # green: Tabbit's brand green
+    "to-saindo": 325,  # magenta: the pink of the app's logo and map pins
     "bombas": 35,  # amber: the workshop lamp
     "ap2": 320,  # magenta: the board's neon
     "b3": 170,  # teal: market night

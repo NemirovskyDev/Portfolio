@@ -35,6 +35,7 @@ const isDownloadPath = (u: string) => /^downloads\/[\w\-.]+\.(html|pdf|zip)$/i.t
 
 // a recorded demo lives next to the project's other images; relative paths only, so it cannot escape the deploy base
 const VIDEO_PATH = /^projetos\/[\w-]+\/[\w\-.]+\.(mp4|webm)$/i
+const CAPTIONS_PATH = /^projetos\/[\w-]+\/[\w\-.]+\.vtt$/i
 const POSTER_PATH = /^projetos\/[\w-]+\/[\w\-.]+\.(webp|png|jpe?g|avif)$/i
 
 function parseDemo(id: string, v: unknown): Demo {
@@ -52,7 +53,12 @@ function parseDemo(id: string, v: unknown): Demo {
     const poster = str(v.poster)
     if (!VIDEO_PATH.test(src)) throw new ProjectError(id, 'demo.src', 'must be projetos/<id>/<file>.mp4 or .webm')
     if (!POSTER_PATH.test(poster)) throw new ProjectError(id, 'demo.poster', 'must be a projetos/<id>/ image')
-    return { tipo: 'video', src, poster, legenda: l10n(id, 'demo.legenda', v.legenda) }
+    // optional WebVTT captions for a video that has narration
+    const legendas = str(v.legendas)
+    if (v.legendas !== undefined && !CAPTIONS_PATH.test(legendas)) {
+      throw new ProjectError(id, 'demo.legendas', 'must be projetos/<id>/<file>.vtt')
+    }
+    return { tipo: 'video', src, poster, legenda: l10n(id, 'demo.legenda', v.legenda), ...(legendas ? { legendas } : {}) }
   }
   throw new ProjectError(id, 'demo.tipo', "must be 'site' or 'video'")
 }

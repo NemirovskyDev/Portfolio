@@ -19,6 +19,11 @@
     "accent": "#2bab6b",
     "ink": "#f4f2ee"
   },
+  "to-saindo": {
+    "ground": "#2f1324",
+    "accent": "#d558a1",
+    "ink": "#f4f2ee"
+  },
   "orquestrador": {
     "ground": "#142031",
     "accent": "#5188d4",

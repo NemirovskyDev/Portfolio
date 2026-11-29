@@ -18,7 +18,7 @@ const valid = {
 describe('validateProjects', () => {
   it('accepts every seed project', () => {
     const ids = validateProjects(seed).map((p) => p.id)
-    expect(ids).toEqual(['reveste', 'pkz', 'tabbit', 'orquestrador', 'companion', 'ap2', 'bombas', 'b3', 'tradingbot', 'jarvis', 'chat-amigos', 'zenkai'])
+    expect(ids).toEqual(['reveste', 'pkz', 'tabbit', 'to-saindo', 'orquestrador', 'companion', 'ap2', 'bombas', 'b3', 'tradingbot', 'jarvis', 'chat-amigos', 'zenkai'])
   })
 
   it('throws naming id and field when titulo.pt is missing (strict)', () => {
@@ -65,6 +65,11 @@ describe('validateProjects', () => {
       expect(parse(video)).toMatchObject({ tipo: 'video', legenda: { pt: 'Legenda', en: 'Legenda' } })
     })
 
+    it('keeps an optional WebVTT captions file on a video', () => {
+      expect(parse({ ...video, legendas: 'projetos/x/demo.vtt' })).toMatchObject({ legendas: 'projetos/x/demo.vtt' })
+      expect(parse(video)).not.toHaveProperty('legendas')
+    })
+
     it.each([
       ['an http site (a frame on an https page would be blocked)', { tipo: 'site', url: 'http://example.com' }],
       ['a script url', { tipo: 'site', url: 'javascript:alert(1)' }],
@@ -75,6 +80,9 @@ describe('validateProjects', () => {
       ['a video with .. in the path', { ...video, src: 'projetos/../x.mp4' }],
       ['a video without a poster', { ...video, poster: '' }],
       ['a video without a caption', { ...video, legenda: undefined }],
+      ['captions outside projetos/', { ...video, legendas: '/etc/x.vtt' }],
+      ['captions that are not .vtt', { ...video, legendas: 'projetos/x/demo.srt' }],
+      ['captions with .. in the path', { ...video, legendas: 'projetos/../x.vtt' }],
       ['a demo that is not an object', 'https://example.com'],
     ])('rejects %s', (_, demo) => {
       expect(() => parse(demo)).toThrow(/demo/)
