@@ -39,7 +39,11 @@
   border-radius: 999px;
   transform: translateY(-100%);
 }
-.lightbox-close:hover, .lightbox-nav:hover { border-color: var(--accent); }
+@media (hover: hover) {
+  .lightbox-close:hover,
+  .lightbox-nav:hover { border-color: var(--accent); }
+}
+
 .lightbox-nav {
   position: absolute;
   top: calc(50% - 40px);
@@ -54,3 +58,6 @@
 .lightbox-prev { left: 8px; }
 .lightbox-next { right: 8px; }
 .lightbox button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* Phones: the whole overlay belongs to the swipe handler, and it stays clear of the notch and the home bar. */
+.lightbox { touch-action: none; padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }

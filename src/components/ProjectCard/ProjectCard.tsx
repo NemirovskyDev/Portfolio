@@ -3,6 +3,7 @@ import type { Project } from '../../lib/types'
 import { asset } from '../../lib/assets'
 import { setCoverOrigin } from '../../lib/coverOrigin'
 import { useReducedMotion } from '../../lib/useReducedMotion'
+import { COARSE_QUERY, useMediaQuery } from '../../lib/useMediaQuery'
 import { useAppState } from '../../state/AppState'
 import './ProjectCard.css'
 
@@ -12,7 +13,10 @@ type Props = { project: Project; onOpen: (id: string) => void }
 
 export function ProjectCard({ project, onOpen }: Props) {
   const { lang } = useAppState()
-  const reduce = useReducedMotion()
+  // a finger dragging across the card would tilt it while the page scrolls, so tilt is for a mouse only
+  const reducedMotion = useReducedMotion()
+  const touch = useMediaQuery(COARSE_QUERY)
+  const reduce = reducedMotion || touch
   const [broken, setBroken] = useState(false)
   const title = project.titulo[lang]
 

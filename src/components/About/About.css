@@ -59,7 +59,11 @@
   border: 0;
   cursor: pointer;
 }
-.skill-btn:hover, .skill-btn[aria-expanded='true'] { color: var(--accent-chapter); }
+.skill-btn[aria-expanded='true'] { color: var(--accent-chapter); }
+@media (hover: hover) {
+  .skill-btn:hover { color: var(--accent-chapter); }
+}
+
 .skill-btn:focus-visible, .skill-chip:focus-visible { outline: 2px solid var(--accent-chapter); outline-offset: 2px; }
 .skill-group li:has(.skill-btn[aria-expanded='true']) { border-left-color: var(--accent-chapter); }
 /*
@@ -103,7 +107,9 @@
   border-radius: 999px;
   cursor: pointer;
 }
-.skill-chip:hover { color: var(--ground); background: var(--accent-chapter); border-color: var(--accent-chapter); }
+@media (hover: hover) {
+  .skill-chip:hover { color: var(--ground); background: var(--accent-chapter); border-color: var(--accent-chapter); }
+}
 
 /* Wide screens: the five groups side by side in one row. Two rows of three used up the window height, which is what limits the
    type size once the content is fitted to one screen. */
@@ -119,3 +125,10 @@
   .about-skills { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 }
 @media (max-width: 520px) { .about-skills { grid-template-columns: minmax(0, 1fr); } }
+
+/* A finger needs 44px; on a touch screen the rows and chips grow their padding, not their type. */
+@media (pointer: coarse) {
+  /* padding, not flex: the words are separate spans, and a flex container would swallow the spaces between them */
+  .skill-btn { padding-block: 10px; }
+  .skill-chip { min-height: 44px; padding-block: 10px; }
+}

@@ -54,9 +54,15 @@
   border: 2px solid var(--accent-chapter);
 }
 .hero-cta { color: var(--ground); background: var(--accent-chapter); }
-.hero-cta:hover { color: var(--accent-chapter); background: transparent; }
+@media (hover: hover) {
+  .hero-cta:hover { color: var(--accent-chapter); background: transparent; }
+}
+
 .hero-ghost { color: var(--ink); background: transparent; border-color: color-mix(in srgb, var(--ink) 40%, transparent); }
-.hero-ghost:hover { border-color: var(--accent-chapter); }
+@media (hover: hover) {
+  .hero-ghost:hover { border-color: var(--accent-chapter); }
+}
+
 .hero-meta {
   display: flex;
   flex-wrap: wrap;

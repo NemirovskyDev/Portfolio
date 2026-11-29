@@ -1,3 +1,4 @@
+import { lockScroll } from '../../lib/scrollLock'
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { gsap, useGSAP } from '../../lib/gsap'
 import { t } from '../../lib/i18n'
@@ -98,15 +99,14 @@ export function CommandPalette({ open, projects, onClose, onPickSection, onPickP
     if (!open) return
     const opener = document.activeElement as HTMLElement | null
     input.current?.focus()
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    const unlock = lockScroll()
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key === 'Escape') onCloseRef.current()
     }
     document.addEventListener('keydown', onKey)
     return () => {
       document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = previousOverflow
+      unlock()
       if (opener && opener !== document.body && opener.isConnected) opener.focus()
     }
   }, [open])

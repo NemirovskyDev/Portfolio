@@ -4,6 +4,9 @@ import type { Lang, Project } from '../../lib/types'
 import { asset } from '../../lib/assets'
 import { takeCoverOrigin, type CoverOrigin } from '../../lib/coverOrigin'
 import { linkLabel, statusLabel, t } from '../../lib/i18n'
+import { lockScroll } from '../../lib/scrollLock'
+import { useSwipe } from '../../lib/swipe'
+import { COMPACT_QUERY, useIsCompact } from '../../lib/useMediaQuery'
 import { useReducedMotion } from '../../lib/useReducedMotion'
 import { useAppState } from '../../state/AppState'
 import { RollText } from '../RollText'
@@ -117,6 +120,9 @@ export function ProjectModal({ project, onClose }: Props) {
   const panel = useRef<HTMLDivElement>(null)
   const closeBtn = useRef<HTMLButtonElement>(null)
   const [noBackdrop, setNoBackdrop] = useState(false)
+  const compact = useIsCompact()
+  // a sheet on a phone closes with a swipe down, but only from the top: lower down the same gesture scrolls the content
+  useSwipe(panel, { directions: ['down'], enabled: compact, onSwipe: onClose, canStart: (el) => el.scrollTop <= 0 })
 
   // Taken once per mount: the origin is single-use, and StrictMode runs the effect twice.
   const origin = useRef<CoverOrigin | null | undefined>(undefined)
@@ -130,7 +136,9 @@ export function ProjectModal({ project, onClose }: Props) {
       // Measured before the panel's own entrance moves it, so the clone lands where the cover really settles.
       const target = (panel.current.querySelector('.modal-cover') ?? panel.current).getBoundingClientRect()
       const from = origin.current
-      gsap.from(panel.current, { opacity: 0, scale: 0.94, y: 24, duration: 0.35, ease: 'power2.out', clearProps: 'transform,opacity' })
+      // a phone's sheet rises from the bottom edge; the desktop dialog settles from slightly smaller
+      const sheet = window.matchMedia?.(COMPACT_QUERY).matches
+      gsap.from(panel.current, sheet ? { yPercent: 12, opacity: 0, duration: 0.35, ease: 'power3.out', clearProps: 'transform,opacity' } : { opacity: 0, scale: 0.94, y: 24, duration: 0.35, ease: 'power2.out', clearProps: 'transform,opacity' })
       if (from && target.width > 0 && target.height > 0) {
         disposeFlight.current?.()
         disposeFlight.current = flyCover(from, target)
@@ -145,8 +153,7 @@ export function ProjectModal({ project, onClose }: Props) {
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null
     closeBtn.current?.focus()
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    const unlock = lockScroll()
 
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
@@ -154,7 +161,7 @@ export function ProjectModal({ project, onClose }: Props) {
     document.addEventListener('keydown', onKey)
     return () => {
       document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = previousOverflow
+      unlock()
       if (opener && opener !== document.body && opener.isConnected) opener.focus()
     }
   }, [onClose])

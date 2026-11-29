@@ -13,7 +13,9 @@
   border: 1px solid var(--border);
   border-radius: 999px;
 }
-.demo-btn:hover { border-color: var(--accent); }
+@media (hover: hover) {
+  .demo-btn:hover { border-color: var(--accent); }
+}
 
 .demo-frame {
   overflow: hidden;
@@ -60,8 +62,11 @@
   border: 1px solid var(--border);
   border-radius: 999px;
 }
-.demo-shield:hover span,
 .demo-shield:focus-visible span { border-color: var(--accent); }
+@media (hover: hover) {
+  .demo-shield:hover span { border-color: var(--accent); }
+}
+
 .demo-note {
   position: absolute;
   inset: auto 12px 12px;
@@ -95,7 +100,9 @@
   background: var(--accent);
   border-radius: 999px;
 }
-.demo-start:hover span { background: var(--fg); }
+@media (hover: hover) {
+  .demo-start:hover span { background: var(--fg); }
+}
 
 .demo-video { margin: 0; }
 .demo-video video { display: block; width: 100%; height: auto; max-height: min(70vh, 640px); background: #000; border: 1px solid var(--border); border-radius: var(--radius); }

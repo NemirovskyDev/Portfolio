@@ -42,6 +42,29 @@
   border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent);
   border-radius: 999px;
 }
-.topbar-btn:hover { border-color: var(--accent-chapter); }
+@media (hover: hover) {
+  .topbar-btn:hover { border-color: var(--accent-chapter); }
+}
+
 .topbar-btn--icon { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; padding: 0 12px; }
 html { scroll-padding-top: 0; }
+
+/* Phones: the monogram replaces the full name, and a blurred backdrop keeps content from sliding under the buttons. */
+.wordmark-mono { display: none; }
+@media (max-width: 767px) {
+  .topbar {
+    top: 0;
+    padding-top: calc(12px + env(safe-area-inset-top));
+    transition: background-color 0.25s, backdrop-filter 0.25s;
+  }
+  .topbar[data-scrolled='true'] {
+    background: color-mix(in srgb, var(--ground, #08090c) 72%, transparent);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+  .wordmark-full { display: none; }
+  .wordmark-mono { display: inline; font-size: 1.25rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .topbar { transition: none; }
+}

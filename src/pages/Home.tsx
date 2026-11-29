@@ -8,6 +8,7 @@ import { fluidColors, paletteFor } from '../lib/palette'
 import { useCinemaMode } from '../lib/useCinemaMode'
 import { useHashProject } from '../lib/useHashProject'
 import { useMagnetic } from '../lib/useMagnetic'
+import { useIsCompact } from '../lib/useMediaQuery'
 import { scrollToTarget, useSmoothScroll } from '../lib/useSmoothScroll'
 import { useAppState } from '../state/AppState'
 import { About } from '../components/About/About'
@@ -26,8 +27,22 @@ import './Home.css'
 
 type Props = { projects: Project[] }
 
+/** True once the page has moved: the top bar then gets a backdrop so text never slides under bare buttons. */
+function useScrolled(threshold = 8): boolean {
+  const [scrolled, setScrolled] = useState(() => window.scrollY > threshold)
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > threshold)
+    on()
+    window.addEventListener('scroll', on, { passive: true })
+    return () => window.removeEventListener('scroll', on)
+  }, [threshold])
+  return scrolled
+}
+
 export function Home({ projects }: Props) {
-  const { lang } = useAppState()
+  const { lang, setLang } = useAppState()
+  const compact = useIsCompact()
+  const scrolled = useScrolled()
   const chapters = useMemo(() => buildChapters(projects), [projects])
   const colors = useMemo(() => fluidColors(chapters.map((c) => c.id)), [chapters])
   const mode = useCinemaMode()
@@ -88,22 +103,57 @@ export function Home({ projects }: Props) {
 
   return (
     <>
-      <header className="topbar">
+      <header className="topbar" data-scrolled={scrolled}>
         <button type="button" className="wordmark" aria-label={t('nav.home', lang)} onClick={toTop}>
-          {t('site.fullName', lang)}
+          <span className="wordmark-full">{t('site.fullName', lang)}</span>
+          {/* the full name does not fit next to the phone's buttons; the accessible name stays the aria-label */}
+          <span className="wordmark-mono" aria-hidden="true">
+            BN
+          </span>
         </button>
         <div className="topbar-actions">
-          <SiteNav />
+          <SiteNav
+            extras={
+              compact
+                ? (close) => (
+                    <>
+                      <li>
+                        <button
+                          type="button"
+                          className="sitenav-link"
+                          aria-haspopup="dialog"
+                          onClick={() => {
+                            close()
+                            setIndexOpen(true)
+                          }}
+                        >
+                          {t('index.open', lang)}
+                        </button>
+                      </li>
+                      <li>
+                        <button type="button" className="sitenav-link" onClick={() => setLang(lang === 'pt' ? 'en' : 'pt')}>
+                          {t('lang.switch', lang)}
+                        </button>
+                      </li>
+                    </>
+                  )
+                : undefined
+            }
+          />
           <button type="button" className="topbar-btn topbar-btn--icon" data-magnetic="0.3" aria-haspopup="dialog" aria-label={t('palette.open', lang)} onClick={() => setPaletteOpen(true)}>
             <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
               <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
               <path d="m13 13 4 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
             </svg>
           </button>
-          <button type="button" className="topbar-btn roll-host" data-magnetic="0.3" aria-haspopup="dialog" onClick={() => setIndexOpen(true)}>
-            <RollText>{t('index.open', lang)}</RollText>
-          </button>
-          <LangToggle />
+          {!compact && (
+            <>
+              <button type="button" className="topbar-btn roll-host" data-magnetic="0.3" aria-haspopup="dialog" onClick={() => setIndexOpen(true)}>
+                <RollText>{t('index.open', lang)}</RollText>
+              </button>
+              <LangToggle />
+            </>
+          )}
         </div>
       </header>
       <main ref={main} style={seams}>

@@ -3,6 +3,7 @@ import { gsap, useGSAP } from '../../lib/gsap'
 import type { Lang, Project } from '../../lib/types'
 import { asset } from '../../lib/assets'
 import { t } from '../../lib/i18n'
+import { useSwipe } from '../../lib/swipe'
 import { useReducedMotion } from '../../lib/useReducedMotion'
 import './Lightbox.css'
 
@@ -16,6 +17,7 @@ export function Lightbox({ items, index, lang, onIndex, onClose }: Props) {
   const reduce = useReducedMotion()
   const root = useRef<HTMLDivElement>(null)
   const closeBtn = useRef<HTMLButtonElement>(null)
+  const surface = useRef<HTMLDivElement>(null)
   const item = items[index]
   const many = items.length > 1
 
@@ -23,6 +25,17 @@ export function Lightbox({ items, index, lang, onIndex, onClose }: Props) {
   const latest = useRef({ index, count: items.length, onIndex, onClose })
   useEffect(() => {
     latest.current = { index, count: items.length, onIndex, onClose }
+  })
+
+  // fingers: left and right turn the print, down closes. `stop` keeps the project window under it from also reading a swipe down.
+  useSwipe(surface, {
+    directions: ['left', 'right', 'down'],
+    stop: true,
+    onSwipe: (direction) => {
+      const { index: i, count, onIndex: go, onClose: close } = latest.current
+      if (direction === 'down') close()
+      else if (count > 1) go(direction === 'left' ? (i + 1) % count : (i - 1 + count) % count)
+    },
   })
 
   useEffect(() => {
@@ -68,7 +81,7 @@ export function Lightbox({ items, index, lang, onIndex, onClose }: Props) {
   const label = item.alt[lang]
 
   return (
-    <div className="lightbox" role="presentation" data-testid="lightbox-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div ref={surface} className="lightbox" role="presentation" data-testid="lightbox-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div
         ref={root}
         className="lightbox-panel"

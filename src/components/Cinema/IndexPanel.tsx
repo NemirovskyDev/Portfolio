@@ -1,3 +1,4 @@
+import { lockScroll } from '../../lib/scrollLock'
 import { useEffect, useId, useRef, type KeyboardEvent } from 'react'
 import type { Project } from '../../lib/types'
 import { t } from '../../lib/i18n'
@@ -24,8 +25,7 @@ export function IndexPanel({ open, projects, onClose, onOpenProject }: Props) {
     if (!open) return
     const opener = document.activeElement as HTMLElement | null
     closeBtn.current?.focus()
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    const unlock = lockScroll()
 
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key === 'Escape') onCloseRef.current()
@@ -33,7 +33,7 @@ export function IndexPanel({ open, projects, onClose, onOpenProject }: Props) {
     document.addEventListener('keydown', onKey)
     return () => {
       document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = previousOverflow
+      unlock()
       if (opener && opener !== document.body && opener.isConnected) opener.focus()
     }
   }, [open])

@@ -5,4 +5,7 @@ import { useGSAP } from '@gsap/react'
 
 gsap.registerPlugin(ScrollTrigger, useGSAP)
 
+// On phones the address bar sliding in and out resizes the viewport; without this every scrub would be recomputed on each swipe and the page would jump.
+ScrollTrigger.config({ ignoreMobileResize: true })
+
 export { gsap, ScrollTrigger, useGSAP }

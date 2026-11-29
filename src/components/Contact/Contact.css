@@ -47,11 +47,17 @@
   border: 2px solid var(--accent-chapter);
 }
 .contact-primary { color: var(--ground); background: var(--accent-chapter); }
-.contact-primary:hover { color: var(--accent-chapter); background: transparent; }
+@media (hover: hover) {
+  .contact-primary:hover { color: var(--accent-chapter); background: transparent; }
+}
+
 .contact-ghost,
 .contact-top { color: var(--ink); background: transparent; border-color: color-mix(in srgb, var(--ink) 40%, transparent); }
-.contact-ghost:hover,
-.contact-top:hover { border-color: var(--accent-chapter); }
+@media (hover: hover) {
+  .contact-ghost:hover,
+  .contact-top:hover { border-color: var(--accent-chapter); }
+}
+
 .contact-status { margin: 14px 0 0; font-size: 0.875rem; font-weight: 600; color: var(--accent-chapter); overflow-wrap: anywhere; }
 /* one click selects the whole address, for when the clipboard is blocked */
 .contact-status-email { user-select: all; font-weight: 700; color: var(--ink); }

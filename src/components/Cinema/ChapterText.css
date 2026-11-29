@@ -54,7 +54,10 @@
   font-weight: 600;
   cursor: pointer;
 }
-.chapter-open:hover { background: transparent; color: var(--accent-chapter); }
+@media (hover: hover) {
+  .chapter-open:hover { background: transparent; color: var(--accent-chapter); }
+}
+
 .chapter-open:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
 @media (prefers-reduced-motion: reduce) {

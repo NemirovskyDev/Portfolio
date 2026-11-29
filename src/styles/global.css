@@ -28,3 +28,6 @@ a { color: var(--accent); }
 /* browser surfaces follow the palette too */
 ::selection { background: var(--accent); color: var(--on-accent); }
 html { scrollbar-color: var(--border) var(--bg); }
+
+/* Touch: taps respond at once and do not flash the browser's grey highlight. */
+button, a, [role='button'], input, select, summary { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }

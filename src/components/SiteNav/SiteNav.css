@@ -10,9 +10,11 @@
   border: 0;
   border-radius: 999px;
 }
-.sitenav-link:hover { color: var(--accent-chapter); }
+@media (hover: hover) {
+  .sitenav-link:hover { color: var(--accent-chapter); }
+}
 
-@media (max-width: 760px) {
+@media (max-width: 767px) {
   .sitenav-toggle { display: inline-flex; align-items: center; }
   .sitenav-list {
     display: none;
@@ -20,7 +22,7 @@
     top: calc(100% + 8px);
     right: 0;
     flex-direction: column;
-    min-width: 180px;
+    min-width: min(240px, calc(100vw - 2 * var(--gutter)));
     padding: 8px;
     background: color-mix(in srgb, var(--ground) 94%, black);
     border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
@@ -28,4 +30,5 @@
   }
   .sitenav-list--open { display: flex; }
   .sitenav-link { width: 100%; text-align: left; }
+  .sitenav-list li + li { margin-top: 2px; }
 }

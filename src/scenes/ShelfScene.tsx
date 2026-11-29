@@ -15,6 +15,7 @@ import { CanvasBoundary } from '../components/CanvasBoundary'
 import { shelfLayout } from '../lib/shelfLayout'
 import { registerShelfReader } from '../lib/coverOrigin'
 import { projectPlaneRect } from '../lib/projectCorners'
+import { useIsCompact } from '../lib/useMediaQuery'
 
 const COVER_SIZE: [number, number] = [2, 3] // 2:3 covers
 const BACKDROP_Z = -7
@@ -228,28 +229,42 @@ export default function ShelfScene({
   /** true while a window covers the page: nothing behind it needs to render. */
   paused?: boolean
 }) {
-  // stop rendering while the tab is hidden
+  // stop rendering while the tab is hidden or the shelf is scrolled out of view
   const [visible, setVisible] = useState(() => document.visibilityState !== 'hidden')
+  const [onScreen, setOnScreen] = useState(true)
+  const host = useRef<HTMLDivElement>(null)
+  const compact = useIsCompact()
   useEffect(() => {
     const on = () => setVisible(document.visibilityState !== 'hidden')
     document.addEventListener('visibilitychange', on)
     return () => document.removeEventListener('visibilitychange', on)
   }, [])
+  useEffect(() => {
+    const el = host.current?.parentElement
+    if (!el) return
+    const io = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting))
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
 
-  const dpr: [number, number] = window.innerWidth < 768 ? [1, 1.25] : [1, 1.5]
+  // a phone has a small screen and a weaker GPU: one pixel per CSS pixel and no edge smoothing keep the scroll at 60fps
+  const dpr: [number, number] = compact ? [1, 1] : [1, 1.5]
 
   return (
+    <>
+    <span ref={host} hidden />
     <Canvas
       dpr={dpr}
-      frameloop={visible && !paused ? 'always' : 'never'}
+      frameloop={visible && onScreen && !paused ? 'always' : 'never'}
       // the canvas layer has pointer-events:none, so pointer parallax listens on the document instead
       eventSource={document.documentElement}
       eventPrefix="client"
       camera={{ position: [0, 0, CAMERA_Z], fov: FOV }}
-      gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
+      gl={{ alpha: true, antialias: !compact, powerPreference: 'high-performance' }}
       onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
     >
       <Shelf covers={covers} backdrops={backdrops} progress={progress} />
     </Canvas>
+    </>
   )
 }

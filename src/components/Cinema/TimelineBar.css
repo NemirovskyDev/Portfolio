@@ -5,7 +5,7 @@
   z-index: 20;
   display: grid;
   gap: 4px;
-  padding: 24px var(--gutter) 12px;
+  padding: 24px var(--gutter) calc(12px + env(safe-area-inset-bottom));
   color: var(--ink);
   /* keeps the readout legible over bright covers and city bokeh */
   background: linear-gradient(to top, color-mix(in srgb, var(--ground) 88%, transparent) 55%, transparent);
@@ -54,7 +54,10 @@
   opacity: 0.45;
   transition: opacity 0.2s, background-color 0.2s;
 }
-.timeline-marker:hover::before { opacity: 0.8; }
+@media (hover: hover) {
+  .timeline-marker:hover::before { opacity: 0.8; }
+}
+
 .timeline-marker[aria-current='step']::before { opacity: 1; background: var(--accent-chapter); }
 .timeline-marker:focus-visible { outline: 3px solid var(--accent-chapter); outline-offset: -3px; border-radius: 4px; }
 
@@ -73,4 +76,13 @@
 
 @media (prefers-reduced-motion: reduce) {
   .timeline-marker::before { transition: none; }
+}
+
+/* Phones: the track scrolls sideways, so the edges fade out to say there is more, and the counter is easier to read. */
+@media (max-width: 767px) {
+  .timeline-counter { font-size: 1rem; }
+  .timeline-track {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 20px, #000 calc(100% - 20px), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 20px, #000 calc(100% - 20px), transparent);
+  }
 }

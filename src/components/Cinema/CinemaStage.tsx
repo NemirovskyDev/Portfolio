@@ -7,13 +7,16 @@ import { useAppState } from '../../state/AppState'
 import { paletteFor } from '../../lib/palette'
 import { readShelfCover, setCoverOrigin } from '../../lib/coverOrigin'
 import { useStageProgress } from '../../lib/useStageProgress'
+import { useIsCompact } from '../../lib/useMediaQuery'
 import { ChapterText } from './ChapterText'
 import { StageCanvas } from './StageCanvas'
 import { TimelineBar } from './TimelineBar'
 import './CinemaStage.css'
 
 // Each chapter gets this much scroll; one extra lets the last project rest before the contact section arrives.
-const CHAPTER_SVH = 130
+// A phone screen is tall and narrow, so a project needs less travel to feel the same; this keeps the page from dragging.
+export const CHAPTER_SVH = 130
+export const CHAPTER_SVH_COMPACT = 80
 const EXTRA_CHAPTERS = 1
 
 type Props = {
@@ -32,6 +35,7 @@ export function CinemaStage({ chapters, onOpen, paused = false }: Props) {
   const [active, setActive] = useState(0)
   const [announce, setAnnounce] = useState('')
   const { lang } = useAppState()
+  const compact = useIsCompact()
 
   // One interpolator per color across every chapter, so the page blends from one project's palette to the next.
   const blend = useMemo(() => {
@@ -79,7 +83,7 @@ export function CinemaStage({ chapters, onOpen, paused = false }: Props) {
   }
 
   const style = {
-    height: `${(chapters.length + EXTRA_CHAPTERS) * CHAPTER_SVH}svh`,
+    height: `${(chapters.length + EXTRA_CHAPTERS) * (compact ? CHAPTER_SVH_COMPACT : CHAPTER_SVH)}svh`,
   } as CSSProperties
   return (
     <div ref={stageRef} className="cinema" style={style}>

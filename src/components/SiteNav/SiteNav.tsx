@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { t } from '../../lib/i18n'
 import { scrollToTarget } from '../../lib/useSmoothScroll'
 import { useAppState } from '../../state/AppState'
@@ -11,8 +11,13 @@ const ITEMS = [
   { id: 'contato', key: 'nav.contact' },
 ] as const
 
+type Props = {
+  /** Extra menu entries (rendered as <li>), given a function that closes the menu; used on phones to fold the other top bar buttons in. */
+  extras?: (close: () => void) => ReactNode
+}
+
 /** In-page links in the top bar. On narrow screens they fold into a menu button. */
-export function SiteNav() {
+export function SiteNav({ extras }: Props) {
   const { lang } = useAppState()
   const [open, setOpen] = useState(false)
   const toggle = useRef<HTMLButtonElement>(null)
@@ -64,6 +69,7 @@ export function SiteNav() {
             </button>
           </li>
         ))}
+        {extras?.(() => setOpen(false))}
       </ul>
     </nav>
   )

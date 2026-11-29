@@ -48,7 +48,10 @@
   border-radius: 999px;
   cursor: pointer;
 }
-.index-close:hover { color: var(--accent-chapter); }
+@media (hover: hover) {
+  .index-close:hover { color: var(--accent-chapter); }
+}
+
 .index-close:focus-visible { outline: 3px solid var(--accent-chapter); outline-offset: 3px; }
 .index-grid {
   display: grid;
