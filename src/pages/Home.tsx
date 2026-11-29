@@ -109,7 +109,7 @@ export function Home({ projects }: Props) {
       const mm = gsap.matchMedia()
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap
-          .timeline({ delay: 0.9, defaults: { ease: 'power2.out' } })
+          .timeline({ delay: 1.8, defaults: { ease: 'power2.out' } })
           .from('.wordmark', { opacity: 0, duration: 0.6 })
           .from('.topbar-actions .sitenav-link, .topbar-actions .topbar-btn, .topbar-actions .lang-toggle', { opacity: 0, duration: 0.5, stagger: 0.1 }, '-=0.3')
       })

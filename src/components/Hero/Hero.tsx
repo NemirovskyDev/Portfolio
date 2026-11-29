@@ -21,38 +21,53 @@ export function Hero({ colors, projectCount, live, paused = false }: Props) {
   const { lang } = useAppState()
   const root = useRef<HTMLElement>(null)
   const progress = useSectionProgress(root)
-  const words = t('site.name', lang).split(' ')
+  const name = t('site.name', lang)
+  const words = name.split(' ')
+  const sub = t('hero.line', lang).split(' ')
 
-  // Entrance: each word of the name rises out of its line, then the rest settles in. Skipped with reduced motion.
+  // Entrance: the name is written letter by letter and the line under it word by word, the same way the About section is
+  // written (each piece fades in from the left, one after the other); the buttons then settle in. Skipped with reduced motion.
   useGSAP(
     () => {
       const mm = gsap.matchMedia()
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap
           .timeline({ defaults: { ease: 'power3.out' } })
-          .from('.hero-word', { yPercent: 110, duration: 1, stagger: 0.12 })
-          .from('.hero-reveal', { opacity: 0, y: 16, duration: 0.7, stagger: 0.1 }, '-=0.5')
+          .from('.hero-char', { opacity: 0, xPercent: -40, duration: 0.5, stagger: 0.06 })
+          .from('.hero-sub .w', { opacity: 0, x: -24, duration: 0.5, stagger: 0.05 }, '-=0.3')
+          .from('.hero-reveal:not(.hero-sub)', { opacity: 0, y: 16, duration: 0.7, stagger: 0.1 }, '-=0.4')
       })
     },
     { scope: root, dependencies: [] },
   )
 
   return (
-    <section ref={root} id="inicio" className="hero" aria-label={t('site.name', lang)}>
+    <section ref={root} id="inicio" className="hero" aria-label={name}>
       <FluidBackdrop colors={colors} live={live} scroll={progress} paused={paused} />
       <div className="hero-body">
-        <h1 className="hero-title" tabIndex={-1}>
+        {/* the letters are separate boxes for the animation, so the name is given whole and the pieces are hidden from screen readers */}
+        <h1 className="hero-title" tabIndex={-1} aria-label={name}>
           {words.map((w, i) => (
-            // the plain-text space sits between the inline-block lines so the accessible name keeps it
             <Fragment key={`${i}-${w}`}>
               {i > 0 ? ' ' : null}
-              <span className="hero-line">
-                <span className="hero-word">{w}</span>
+              <span className="hero-line" aria-hidden="true">
+                {[...w].map((c, j) => (
+                  <span key={j} className="hero-char">
+                    {c}
+                  </span>
+                ))}
               </span>
             </Fragment>
           ))}
         </h1>
-        <p className="hero-sub hero-reveal">{t('hero.line', lang)}</p>
+        <p className="hero-sub hero-reveal">
+          {sub.map((w, i) => (
+            <Fragment key={`${i}-${w}`}>
+              {i > 0 ? ' ' : null}
+              <span className="w">{w}</span>
+            </Fragment>
+          ))}
+        </p>
         <div className="hero-actions hero-reveal">
           <button type="button" className="hero-cta roll-host" data-magnetic="0.35" onClick={() => goTo('projetos')}>
             <RollText>{t('hero.cta', lang)}</RollText>

@@ -37,9 +37,9 @@
   text-wrap: balance;
 }
 .hero-title:focus { outline: none; }
-/* each word sits in an overflow-hidden line; the top padding keeps accents on capitals from being clipped */
-.hero-line { display: inline-block; overflow: hidden; padding-top: 0.14em; vertical-align: top; }
-.hero-word { display: inline-block; }
+/* a word is one unbreakable box of letters; each letter is its own box so it can come in on its own */
+.hero-line { display: inline-block; white-space: nowrap; vertical-align: top; }
+.hero-char { display: inline-block; }
 .hero-sub {
   max-width: 62ch;
   margin: 20px auto 0;
