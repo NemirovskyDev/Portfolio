@@ -1,7 +1,7 @@
 import {
-  siArduino, siClaude, siExpress, siFigma, siGit, siGithubactions, siGreensock, siHtml5, siNextdotjs,
+  siArduino, siClaude, siExpress, siFigma, siGit, siGithubactions, siGreensock, siHtml5, siMaplibre, siNextdotjs,
   siNodedotjs, siNotion, siObsidian, siPandas, siPostgresql, siPwa, siPython, siPytest, siReact, siRust, siSocketdotio,
-  siTailwindcss, siThreedotjs, siTypescript, siVercel, siVite, siVitest, siWebrtc, type SimpleIcon,
+  siSupabase, siTailwindcss, siThreedotjs, siTypescript, siVercel, siVite, siVitest, siWebrtc, siZod, type SimpleIcon,
 } from 'simple-icons'
 import { skillId } from './skills'
 
@@ -15,6 +15,7 @@ const brand = (i: SimpleIcon): ToolIcon => ({ kind: 'brand', title: i.title, pat
 const BRANDS: [string, string, SimpleIcon][] = [
   ['ia', 'Claude Code', siClaude],
   ['ia', 'Memória em notas (Obsidian)', siObsidian],
+  ['ia', 'Agentes com ferramentas próprias (Claude Haiku e pi)', siClaude],
   ['front', 'React', siReact],
   ['front', 'TypeScript', siTypescript],
   ['front', 'Next.js', siNextdotjs],
@@ -25,6 +26,7 @@ const BRANDS: [string, string, SimpleIcon][] = [
   ['front', 'HTML, CSS e JavaScript puro', siHtml5],
   ['front', 'PWA', siPwa],
   ['front', 'Figma', siFigma],
+  ['front', 'MapLibre GL', siMaplibre],
   ['back', 'Node.js', siNodedotjs],
   ['back', 'Express', siExpress],
   ['back', 'Socket.io', siSocketdotio],
@@ -33,6 +35,8 @@ const BRANDS: [string, string, SimpleIcon][] = [
   ['back', 'pandas', siPandas],
   ['back', 'Postgres (Neon)', siPostgresql],
   ['back', 'Rust e Anchor (Solana)', siRust],
+  ['back', 'Supabase (Postgres, Auth, Realtime)', siSupabase],
+  ['back', 'zod (validação de dados)', siZod],
   ['hardware', 'Arduino (C/C++)', siArduino],
   ['entrega', 'Vitest e Testing Library', siVitest],
   ['entrega', 'pytest', siPytest],
