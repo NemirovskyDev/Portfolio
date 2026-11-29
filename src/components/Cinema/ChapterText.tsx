@@ -1,4 +1,4 @@
-import { Fragment, useRef, type ReactNode } from 'react'
+import { Fragment, useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react'
 import type { Chapter } from '../../lib/chapters'
 import { useProgressEffect, type Progress } from '../../lib/progress'
 import { categoryLabel, statusLabel, t } from '../../lib/i18n'
@@ -114,11 +114,40 @@ type Props = {
   onOpen: (id: string) => void
 }
 
+/**
+ * Keeps the chapter between the top bar and the timeline when the room is short (enlarged text, a short window): the
+ * tags go first, then the summary is cut with a fade (the project window has it whole), so the button is always on
+ * screen. Measured again on every resize of the stage and on a language change.
+ */
+function useFit(root: RefObject<HTMLDivElement | null>, lang: string) {
+  useLayoutEffect(() => {
+    const el = root.current
+    if (!el) return
+    const measure = () => {
+      const block = el.querySelector<HTMLElement>('.chapter-block')
+      const summary = el.querySelector<HTMLElement>('.chapter-summary')
+      if (!block || !summary) return
+      delete block.dataset.tight
+      delete summary.dataset.clipped
+      if (block.scrollHeight > block.clientHeight + 1) block.dataset.tight = 'true'
+      if (summary.scrollHeight > summary.clientHeight + 1) summary.dataset.clipped = 'true'
+    }
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [root, lang])
+}
+
 export function ChapterText({ chapter, index, progress, active, onOpen }: Props) {
   const reduce = useReducedMotion()
+  const { lang } = useAppState()
+  const root = useRef<HTMLDivElement>(null)
+  useFit(root, lang)
   return (
     // visibility:hidden takes inactive chapters out of the tab order and the accessibility tree
-    <div className="chapter-text" style={active ? undefined : { visibility: 'hidden' }}>
+    <div ref={root} className="chapter-text" style={active ? undefined : { visibility: 'hidden' }}>
       <ChapterContent chapter={chapter} index={index} onOpen={onOpen} progress={reduce ? undefined : progress} />
     </div>
   )

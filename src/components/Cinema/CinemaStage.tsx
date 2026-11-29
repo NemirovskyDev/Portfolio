@@ -2,15 +2,14 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { asset } from '../../lib/assets'
 import { gsap } from '../../lib/gsap'
 import { useProgressEffect } from '../../lib/progress'
-import { activeIndex, snapTarget, type Chapter } from '../../lib/chapters'
+import { activeIndex, dragTarget, snapTarget, type Chapter } from '../../lib/chapters'
 import { useAppState } from '../../state/AppState'
 import { paletteFor } from '../../lib/palette'
 import { readShelfCover, setCoverOrigin } from '../../lib/coverOrigin'
 import { useStageProgress } from '../../lib/useStageProgress'
 import { useIsCompact } from '../../lib/useMediaQuery'
-import { useSwipe } from '../../lib/swipe'
-import { scrollToTarget } from '../../lib/useSmoothScroll'
 import { setThemeColor } from '../../lib/themeColor'
+import { useHeightVar } from '../../lib/useHeightVar'
 import { ChapterText } from './ChapterText'
 import { StageCanvas } from './StageCanvas'
 import { TimelineBar } from './TimelineBar'
@@ -27,6 +26,15 @@ type Props = {
   onOpen: (id: string) => void
   /** true while a window covers the page. */
   paused?: boolean
+}
+
+/**
+ * A native smooth scroll, for the phone gestures (drag and settle). Not through Lenis: on touch screens Lenis leaves the
+ * scroll to the browser and ignored a glide asked right after a finger let go. Reduced motion jumps.
+ */
+function glideTo(y: number): void {
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' })
 }
 
 /** The projects: one tall block whose scroll drives the 3D shelf, the text, the color and the timeline. */
@@ -63,6 +71,9 @@ export function CinemaStage({ chapters, onOpen, paused = false }: Props) {
     el.style.backgroundColor = ground
   })
 
+  // the chapter text sits above the timeline at its real height (it grows with enlarged text and on phones)
+  useHeightVar(() => stickyRef.current?.querySelector<HTMLElement>('.timeline') ?? null, () => stickyRef.current, '--timeline-h')
+
   const covers = useMemo(() => chapters.map((c) => asset(c.project.capa)), [chapters])
   const backdrops = useMemo(() => chapters.map((c) => asset(c.project.fundo)), [chapters])
 
@@ -79,7 +90,7 @@ export function CinemaStage({ chapters, onOpen, paused = false }: Props) {
     if (!m || last < 1) return
     const y = Math.max(m.top + (index / last) * m.travel, 0)
     // the timeline jumps at once; a swipe glides, so the shelf is seen turning to the next project
-    if (glide) scrollToTarget(y, { smooth: true })
+    if (glide) glideTo(y)
     else window.scrollTo({ top: y, behavior: 'auto' })
     // a jump swaps the visible chapter while focus stays on the marker, so say what is now showing
     const c = chapters[index]
@@ -102,14 +113,76 @@ export function CinemaStage({ chapters, onOpen, paused = false }: Props) {
   }, [onStage, activeId])
   useEffect(() => () => setThemeColor(null), [])
 
-  // Phones: a sideways swipe on the stage goes to the next or previous project, like a carousel. Not on the timeline,
-  // which scrolls sideways itself.
-  useSwipe(stickyRef, {
-    directions: ['left', 'right'],
-    enabled: compact && !paused,
-    canStart: (_el, target) => !(target instanceof Element && target.closest('.timeline')),
-    onSwipe: (d) => jumpTo(Math.min(Math.max(active + (d === 'left' ? 1 : -1), 0), last), true),
-  })
+  // Phones: the stage follows a sideways drag, like a carousel. The finger pulls the scroll (one screen width = one
+  // project), so the shelf, the text and the colours move live; on release the stage settles on a project (see
+  // dragTarget). Vertical drags stay the browser's own scroll (touch-action: pan-y in the CSS), and the timeline, which
+  // scrolls sideways itself, is left alone.
+  const activeRef = useRef(active)
+  useEffect(() => {
+    activeRef.current = active
+  }, [active])
+  useEffect(() => {
+    const el = stickyRef.current
+    if (!el || !compact || paused || last < 1) return
+    type Drag = { x: number; y: number; t: number; scroll: number; top: number; step: number; mode: 'undecided' | 'drag' | 'off' }
+    let drag: Drag | null = null
+    let lastMove = { x: 0, t: 0, v: 0 }
+
+    const onStart = (e: TouchEvent) => {
+      const touch = e.touches[0]
+      const m = measure()
+      // one finger only (two is a pinch), never from the timeline
+      if (e.touches.length !== 1 || !touch || !m || (e.target instanceof Element && e.target.closest('.timeline'))) {
+        drag = null
+        return
+      }
+      drag = { x: touch.clientX, y: touch.clientY, t: e.timeStamp, scroll: window.scrollY, top: m.top, step: m.travel / last, mode: 'undecided' }
+      lastMove = { x: touch.clientX, t: e.timeStamp, v: 0 }
+    }
+    const onMove = (e: TouchEvent) => {
+      const touch = e.touches[0]
+      if (!drag || !touch || drag.mode === 'off') return
+      const dx = touch.clientX - drag.x
+      const dy = touch.clientY - drag.y
+      if (drag.mode === 'undecided') {
+        // decide once, after a few pixels, so a tap on the button and a vertical scroll are never taken for a drag
+        if (Math.hypot(dx, dy) < 10) return
+        drag.mode = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'drag' : 'off'
+        if (drag.mode === 'off') return
+      }
+      const dt = Math.max(e.timeStamp - lastMove.t, 1)
+      lastMove = { x: touch.clientX, t: e.timeStamp, v: (touch.clientX - lastMove.x) / dt }
+      const y = drag.scroll - (dx / window.innerWidth) * drag.step
+      window.scrollTo({ top: Math.min(Math.max(y, drag.top), drag.top + drag.step * last), behavior: 'auto' })
+    }
+    const onEnd = (e: TouchEvent) => {
+      const d = drag
+      drag = null
+      if (!d || d.mode !== 'drag') return
+      const touch = e.changedTouches[0]
+      const dx = (touch?.clientX ?? lastMove.x) - d.x
+      // a finger held still before lifting is not a flick, however fast it moved earlier
+      const velocity = e.timeStamp - lastMove.t > 80 ? 0 : lastMove.v
+      const base = (d.scroll - d.top) / d.step
+      const index = dragTarget(base, -dx / window.innerWidth, -velocity, chapters.length)
+      jumpTo(index, true)
+    }
+    const onCancel = () => {
+      drag = null
+    }
+    el.addEventListener('touchstart', onStart, { passive: true })
+    el.addEventListener('touchmove', onMove, { passive: true })
+    el.addEventListener('touchend', onEnd, { passive: true })
+    el.addEventListener('touchcancel', onCancel, { passive: true })
+    return () => {
+      el.removeEventListener('touchstart', onStart)
+      el.removeEventListener('touchmove', onMove)
+      el.removeEventListener('touchend', onEnd)
+      el.removeEventListener('touchcancel', onCancel)
+    }
+    // measure and jumpTo read refs and the latest chapters through closures that only depend on what is listed
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [compact, paused, last, chapters.length])
 
   // Phones: when the scroll comes to rest between two projects, it settles on the nearer one, so a project is never
   // left half drawn. Waits for the scroll to end (momentum included), and never runs under a window, whose scroll lock
@@ -126,7 +199,7 @@ export function CinemaStage({ chapters, onOpen, paused = false }: Props) {
       if (touching || pausedRef.current) return
       const m = measure()
       const target = m && snapTarget(window.scrollY, m.top, m.travel, chapters.length)
-      if (target !== null && target !== undefined) scrollToTarget(target, { smooth: true })
+      if (target !== null && target !== undefined) glideTo(target)
     }
     const native = 'onscrollend' in window
     // without the scrollend event (older Safari), a short pause in scroll events stands in for it

@@ -31,13 +31,15 @@ const UNIT_SCROLL = 0.4
  * Text split into words so the scroll can bring them in one by one. Done in React (not by rewriting the DOM), so a
  * language change simply renders new words. The spaces stay as plain text between the spans: the accessible name keeps them.
  */
-function Words({ text }: { text: string }) {
+function Words({ text, letters = false }: { text: string; letters?: boolean }) {
   return (
     <>
       {text.split(' ').map((w, i) => (
         <Fragment key={`${i}-${w}`}>
           {i > 0 ? ' ' : null}
-          <span className="w">{w}</span>
+          {/* letters: each letter is its own box too, for the accordion that writes a group letter by letter. The
+              letters sit side by side with no space between them, so the accessible name still reads whole words. */}
+          <span className="w">{letters ? [...w].map((c, j) => <span key={j} className="c">{c}</span>) : w}</span>
         </Fragment>
       ))}
     </>
@@ -53,13 +55,33 @@ export function About({ animated, onOpenProject, focusSkill }: Props) {
   const compact = useIsCompact()
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set())
   const isShown = (groupId: string) => !compact || expanded.has(groupId)
-  const toggleGroup = (groupId: string) =>
+  // the group just opened by a tap, with a counter so opening the same group again writes it again
+  const [writing, setWriting] = useState<{ id: string; n: number } | null>(null)
+  const toggleGroup = (groupId: string) => {
+    const opening = !expanded.has(groupId)
     setExpanded((prev) => {
       const next = new Set(prev)
       if (next.has(groupId)) next.delete(groupId)
       else next.add(groupId)
       return next
     })
+    if (opening) setWriting((prev) => ({ id: groupId, n: (prev?.n ?? 0) + 1 }))
+  }
+  // A group that opens is written like the name on the first screen: tool after tool, each one letter by letter from
+  // the left, its icon and bar fading in with it. Quick, because a group holds up to 13 tools. Skipped with reduced motion.
+  useEffect(() => {
+    const list = writing && root.current?.querySelector<HTMLElement>(`#skill-list-${CSS.escape(writing.id)}`)
+    if (!list || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
+      list.querySelectorAll<HTMLElement>(':scope > li').forEach((li, i) => {
+        const at = i * 0.09
+        tl.from(li, { opacity: 0, duration: 0.25 }, at)
+        tl.from(li.querySelectorAll('.c'), { opacity: 0, xPercent: -60, duration: 0.3, stagger: 0.018 }, at)
+      })
+    }, list)
+    return () => ctx.revert()
+  }, [writing])
   // a group that opens or closes changes the page height: every scroll trigger below must measure again
   useEffect(() => {
     if (!compact) return
@@ -254,7 +276,7 @@ export function About({ animated, onOpenProject, focusSkill }: Props) {
                         onClick={() => setOpenId(open ? null : it.id)}
                       >
                         <SkillIcon groupId={g.id} id={it.id} />
-                        <Words text={it[lang]} />
+                        <Words text={it[lang]} letters={compact} />
                       </button>
                       {open && (
                         // absolute: the pinned section was measured once, so opening this must not change its height

@@ -200,3 +200,5 @@
 }
 /* the lists are grids, which would otherwise override the hidden attribute of a closed group */
 .skill-group ul[hidden] { display: none; }
+/* one letter of a tool name, written on its own when a group opens on a phone */
+.skill-btn .c { display: inline-block; }

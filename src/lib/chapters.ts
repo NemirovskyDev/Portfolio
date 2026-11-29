@@ -48,3 +48,19 @@ export function snapTarget(y: number, top: number, travel: number, count: number
   const target = top + index * step
   return Math.abs(target - y) <= SNAP_TOLERANCE_PX ? null : target
 }
+
+/** A sideways drag this fast (px per ms) moves one project even when it was short. */
+export const FLICK_VELOCITY = 0.4
+
+/**
+ * Which project a sideways drag on the stage ends on. `base` is the chapter position where the finger went down (it may
+ * sit between two), `moved` how many chapters the drag pulled (positive = forward, a drag to the left), `velocity`
+ * its speed at release. A quick flick goes one project in its direction; a slow drag lands on the nearest one.
+ */
+export function dragTarget(base: number, moved: number, velocity: number, count: number): number {
+  const last = Math.max(count - 1, 0)
+  const clamp = (i: number) => Math.min(Math.max(i, 0), last)
+  if (!Number.isFinite(base) || !Number.isFinite(moved)) return clamp(Math.round(Number.isFinite(base) ? base : 0))
+  if (Math.abs(velocity) >= FLICK_VELOCITY && moved !== 0) return clamp(Math.round(base) + Math.sign(moved))
+  return clamp(Math.round(base + moved))
+}

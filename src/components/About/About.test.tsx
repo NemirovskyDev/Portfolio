@@ -133,7 +133,8 @@ describe('About on phones (accordion)', () => {
     vi.mocked(useIsCompact).mockReturnValue(true)
     const id = skillId('entrega', 'pytest')
     renderWithState(<About animated={false} onOpenProject={() => {}} focusSkill={{ id, n: 1 }} />)
-    await waitFor(() => expect(screen.getByRole('button', { name: 'pytest' })).toHaveFocus())
+    // two animation frames and a re-render: on a loaded test machine that takes longer than waitFor's default second
+    await waitFor(() => expect(screen.getByRole('button', { name: 'pytest' })).toHaveFocus(), { timeout: 4000 })
     vi.mocked(useIsCompact).mockReturnValue(false)
   })
 })

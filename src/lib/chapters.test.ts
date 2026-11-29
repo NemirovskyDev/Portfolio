@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { projects } from '../test/utils'
 import type { Project } from './types'
-import { CATEGORY_ORDER, activeIndex, buildChapters, snapTarget } from './chapters'
+import { CATEGORY_ORDER, activeIndex, buildChapters, snapTarget, dragTarget } from './chapters'
 
 const ids = (list: ReturnType<typeof buildChapters>) => list.map((c) => c.id)
 const make = (id: string, categoria: string): Project => ({ ...projects[0], id, categoria })
@@ -82,5 +82,23 @@ describe('snapTarget', () => {
     expect(snapTarget(1500, 1000, 3000, 1)).toBeNull()
     expect(snapTarget(1500, 1000, 0, 4)).toBeNull()
     expect(snapTarget(Number.NaN, 1000, 3000, 4)).toBeNull()
+  })
+})
+
+describe('dragTarget', () => {
+  it('a slow drag lands on the nearest project to where the finger let go', () => {
+    expect(dragTarget(2, 0.4, 0.1, 13)).toBe(2)
+    expect(dragTarget(2, 0.6, 0.1, 13)).toBe(3)
+    expect(dragTarget(2, -1.7, 0.1, 13)).toBe(0)
+  })
+  it('a quick flick moves one project in its direction, even when short', () => {
+    expect(dragTarget(2, 0.1, 0.8, 13)).toBe(3)
+    expect(dragTarget(2, -0.1, 0.8, 13)).toBe(1)
+  })
+  it('never leaves the first and last projects, and survives bad numbers', () => {
+    expect(dragTarget(12, 0.2, 0.9, 13)).toBe(12)
+    expect(dragTarget(0, -0.2, 0.9, 13)).toBe(0)
+    expect(dragTarget(Number.NaN, 1, 0, 13)).toBe(0)
+    expect(dragTarget(3, Number.NaN, 0, 13)).toBe(3)
   })
 })

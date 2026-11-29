@@ -24,6 +24,7 @@ import { RollText } from '../components/RollText'
 import { SectionBar } from '../components/SectionBar/SectionBar'
 import { SiteNav } from '../components/SiteNav/SiteNav'
 import { whenIdle } from '../lib/useIdle'
+import { useHeightVar } from '../lib/useHeightVar'
 import './Home.css'
 
 // The project window (gallery, video, lightbox) is only needed after a click, so it is not in the first download.
@@ -54,6 +55,8 @@ export function Home({ projects }: Props) {
   const mode = useCinemaMode()
   const cinema = mode === 'cinema'
   const { project: open, open: openProject, close } = useHashProject(projects)
+  // the fixed top bar's real height, for the content that must start below it (it grows with enlarged text)
+  useHeightVar(() => document.querySelector<HTMLElement>('.topbar'), () => document.documentElement, '--topbar-h')
   useMagnetic() // one delegated listener; also covers the project window, which sits outside <main>
   const [indexOpen, setIndexOpen] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
