@@ -1,0 +1,55 @@
+/* Phones only (the desktop top bar already shows the sections). A pill floating over the bottom edge, in thumb reach. */
+.section-bar { display: none; }
+
+@media (max-width: 767px) {
+  .section-bar {
+    position: fixed;
+    left: 50%;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    z-index: 35; /* over the stage and its timeline (20), under the windows (40 and up) */
+    display: block;
+    transform: translate(-50%, 0);
+    transition: transform 0.3s ease, opacity 0.3s ease, visibility 0.3s;
+  }
+  /* hidden over the first screen; visibility also takes it out of the tab order and the screen reader */
+  .section-bar[data-visible='false'] {
+    visibility: hidden;
+    opacity: 0;
+    transform: translate(-50%, 24px);
+  }
+  .section-bar ul {
+    display: flex;
+    gap: 2px;
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+    background: color-mix(in srgb, var(--ground, #08090c) 78%, transparent);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+    border-radius: 999px;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
+  }
+  .section-bar-link {
+    min-height: 44px;
+    padding: 0 16px;
+    font-weight: 600;
+    color: var(--ink);
+    background: transparent;
+    border: 0;
+    border-radius: 999px;
+    transition: background-color 0.2s, color 0.2s;
+  }
+  .section-bar-link[aria-current='location'] {
+    color: var(--ground, #08090c);
+    background: var(--accent-chapter);
+  }
+
+  /* the stage's timeline sits at the same bottom edge: it moves up so the two never overlap */
+  .timeline { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section-bar,
+  .section-bar-link { transition: none; }
+}

@@ -7,14 +7,19 @@ type Options = { enabled: boolean; paused: boolean }
 // The live instance, so in-page links can glide with the same inertia instead of jumping.
 let active: Lenis | null = null
 
-/** Scrolls to an element or a y position: smoothly through Lenis when it runs, natively otherwise. */
-export function scrollToTarget(target: HTMLElement | number): void {
+/**
+ * Scrolls to an element or a y position: smoothly through Lenis when it runs, natively otherwise. `smooth` asks the
+ * native path to glide too (Lenis leaves touch scrolling to the browser, so on phones this is the path that runs);
+ * reduced motion still jumps.
+ */
+export function scrollToTarget(target: HTMLElement | number, { smooth = false }: { smooth?: boolean } = {}): void {
   if (active) {
     active.scrollTo(target)
     return
   }
   const top = typeof target === 'number' ? target : target.getBoundingClientRect().top + window.scrollY
-  window.scrollTo({ top, behavior: 'auto' })
+  const glide = smooth && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  window.scrollTo({ top, behavior: glide ? 'smooth' : 'auto' })
 }
 
 /**

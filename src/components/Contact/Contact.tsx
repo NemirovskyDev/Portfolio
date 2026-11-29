@@ -5,6 +5,7 @@ import { t } from '../../lib/i18n'
 import type { FluidColors } from '../../lib/palette'
 import { useAppState } from '../../state/AppState'
 import { FluidBackdrop } from '../Fluid/FluidBackdrop'
+import { buzz } from '../../lib/buzz'
 import { RollText } from '../RollText'
 import './Contact.css'
 
@@ -45,6 +46,7 @@ export function Contact({ colors, live, animated, onTop, paused = false }: Props
     try {
       await navigator.clipboard.writeText(contact.email)
       setCopy('copied')
+      buzz()
     } catch {
       // clipboard blocked (insecure context, permission): the status message carries the address to copy by hand
       setCopy('failed')

@@ -27,8 +27,8 @@ type Options = {
   onSwipe: (direction: SwipeDirection) => void
   directions: readonly SwipeDirection[]
   enabled?: boolean
-  /** Return false to ignore a gesture that starts here (for example while an inner list is scrolled). */
-  canStart?: (el: HTMLElement) => boolean
+  /** Return false to ignore a gesture that starts here (for example while an inner list is scrolled, or on a child that scrolls sideways itself). */
+  canStart?: (el: HTMLElement, target: EventTarget | null) => boolean
   /** Keep the gesture from reaching a parent that also listens (a print over a window that swipes to close). */
   stop?: boolean
 }
@@ -53,7 +53,7 @@ export function useSwipe(ref: RefObject<HTMLElement | null>, { onSwipe, directio
       if (stop) e.stopPropagation()
       const touch = e.touches[0]
       // one finger only: a second finger is a pinch (zoom), not a swipe
-      if (e.touches.length !== 1 || !touch || latest.current.canStart?.(el) === false) {
+      if (e.touches.length !== 1 || !touch || latest.current.canStart?.(el, e.target) === false) {
         start = null
         return
       }

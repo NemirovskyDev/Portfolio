@@ -4,6 +4,7 @@ import type { Lang, Project } from '../../lib/types'
 import { asset } from '../../lib/assets'
 import { takeCoverOrigin, type CoverOrigin } from '../../lib/coverOrigin'
 import { linkLabel, statusLabel, t } from '../../lib/i18n'
+import { buzz } from '../../lib/buzz'
 import { lockScroll } from '../../lib/scrollLock'
 import { useSwipe } from '../../lib/swipe'
 import { COMPACT_QUERY, useIsCompact } from '../../lib/useMediaQuery'
@@ -26,6 +27,55 @@ function DownloadIcon() {
     <svg className="external-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
       <path d="M8 2v8m0 0 3-3m-3 3L5 7M3 13h10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
+  )
+}
+
+function ShareIcon() {
+  return (
+    <svg className="external-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+      <path d="M8 10V2m0 0L5 5m3-3 3 3M4 8H3v6h10V8h-1" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+type ShareState = 'idle' | 'copied' | 'failed'
+
+/**
+ * Shares the project's own link (the hash opens this window straight away). The phone's share sheet when there is one;
+ * otherwise the link is copied; if both fail, the link is shown to copy by hand.
+ */
+function ShareButton({ title, lang }: { title: string; lang: Lang }) {
+  const [state, setState] = useState<ShareState>('idle')
+  const url = window.location.href
+  const share = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title, url })
+        return
+      } catch (e) {
+        // closing the share sheet is a choice, not an error
+        if (e instanceof DOMException && e.name === 'AbortError') return
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url)
+      setState('copied')
+      buzz()
+    } catch {
+      setState('failed')
+    }
+  }
+  const message = state === 'copied' ? t('modal.linkCopied', lang) : state === 'failed' ? t('modal.shareFailed', lang).replace('{url}', url) : ''
+  return (
+    <div className="modal-share">
+      <button type="button" className="action roll-host" data-magnetic="0.3" onClick={() => void share()}>
+        <RollText>{t('modal.share', lang)}</RollText>
+        <ShareIcon />
+      </button>
+      <p className="modal-share-status" role="status" aria-live="polite">
+        {message}
+      </p>
+    </div>
   )
 }
 
@@ -240,6 +290,8 @@ export function ProjectModal({ project, onClose }: Props) {
               ))}
             </ul>
           ) : null}
+
+          <ShareButton title={project.titulo[lang]} lang={lang} />
 
           <h3>{t('modal.purpose', lang)}</h3>
           <p>{project.proposito[lang]}</p>

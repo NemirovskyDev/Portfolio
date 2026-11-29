@@ -12,6 +12,7 @@
 }
 .timeline-readout {
   display: flex;
+  min-width: 0; /* a grid child: without this, enlarged text pushes the counter off screen */
   justify-content: space-between;
   gap: 16px;
   margin: 0;
@@ -19,7 +20,7 @@
   font-weight: 600;
 }
 .timeline-current { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.timeline-counter { font-variant-numeric: tabular-nums; color: var(--accent-chapter); }
+.timeline-counter { flex: none; font-variant-numeric: tabular-nums; color: var(--accent-chapter); }
 
 .timeline-track {
   display: flex;

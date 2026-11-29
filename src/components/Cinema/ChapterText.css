@@ -16,7 +16,7 @@
   font-family: var(--display);
   font-weight: 400;
   text-transform: uppercase;
-  font-size: clamp(3.5rem, 11vw, 9rem);
+  font-size: clamp(min(3.5rem, 15vw), 11vw, 9rem); /* the floor gives way to the width when the text is enlarged, so long names do not break mid-word */
   line-height: 0.9;
   letter-spacing: 0;
   text-wrap: balance;
@@ -62,4 +62,21 @@
 
 @media (prefers-reduced-motion: reduce) {
   .chapter-open { transition: none; }
+}
+
+/* A phone on its side has ~350px of height: the project must still fit between the top bar and the timeline, with its
+   button on screen. Smaller title, two lines of summary (the window has the rest), no tags. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .chapter-text { padding: 64px var(--gutter) 84px; }
+  .chapter-block { gap: 8px; }
+  .chapter-title { font-size: clamp(min(2rem, 8vw), 14svh, 4rem); }
+  .chapter-summary {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 0.9375rem;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+  .chapter-tags { display: none; }
 }

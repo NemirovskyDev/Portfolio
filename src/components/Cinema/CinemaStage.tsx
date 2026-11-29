@@ -1,13 +1,16 @@
-import { useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { asset } from '../../lib/assets'
 import { gsap } from '../../lib/gsap'
 import { useProgressEffect } from '../../lib/progress'
-import { activeIndex, type Chapter } from '../../lib/chapters'
+import { activeIndex, snapTarget, type Chapter } from '../../lib/chapters'
 import { useAppState } from '../../state/AppState'
 import { paletteFor } from '../../lib/palette'
 import { readShelfCover, setCoverOrigin } from '../../lib/coverOrigin'
 import { useStageProgress } from '../../lib/useStageProgress'
 import { useIsCompact } from '../../lib/useMediaQuery'
+import { useSwipe } from '../../lib/swipe'
+import { scrollToTarget } from '../../lib/useSmoothScroll'
+import { setThemeColor } from '../../lib/themeColor'
 import { ChapterText } from './ChapterText'
 import { StageCanvas } from './StageCanvas'
 import { TimelineBar } from './TimelineBar'
@@ -63,17 +66,97 @@ export function CinemaStage({ chapters, onOpen, paused = false }: Props) {
   const covers = useMemo(() => chapters.map((c) => asset(c.project.capa)), [chapters])
   const backdrops = useMemo(() => chapters.map((c) => asset(c.project.fundo)), [chapters])
 
-  const jumpTo = (index: number) => {
+  /** The stage's page offset and how far it scrolls, measured now (the address bar and fonts change both). */
+  const measure = () => {
     const el = stageRef.current
-    if (!el || last < 1) return
-    const travel = Math.max(el.offsetHeight - window.innerHeight, 0)
+    if (!el) return null
     // page offset from the layout box: the stage sits inside its section, so offsetTop alone is not enough
-    const top = el.getBoundingClientRect().top + window.scrollY
-    window.scrollTo({ top: Math.max(top + (index / last) * travel, 0), behavior: 'auto' })
+    return { top: el.getBoundingClientRect().top + window.scrollY, travel: Math.max(el.offsetHeight - window.innerHeight, 0) }
+  }
+
+  const jumpTo = (index: number, glide = false) => {
+    const m = measure()
+    if (!m || last < 1) return
+    const y = Math.max(m.top + (index / last) * m.travel, 0)
+    // the timeline jumps at once; a swipe glides, so the shelf is seen turning to the next project
+    if (glide) scrollToTarget(y, { smooth: true })
+    else window.scrollTo({ top: y, behavior: 'auto' })
     // a jump swaps the visible chapter while focus stays on the marker, so say what is now showing
     const c = chapters[index]
     if (c) setAnnounce(`${c.project.titulo[lang]}, ${index + 1}/${chapters.length}`)
   }
+
+  // The browser bar of a phone takes the colour of the project on screen, and the page's own colour back outside the stage.
+  // Once per project, not per frame: the bar is repainted by the browser, outside the page.
+  const [onStage, setOnStage] = useState(false)
+  useEffect(() => {
+    const el = stageRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(([e]) => setOnStage(Boolean(e?.isIntersecting)), { rootMargin: '-50% 0px -50% 0px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+  const activeId = chapters[active]?.id
+  useEffect(() => {
+    setThemeColor(onStage && activeId ? paletteFor(activeId).ground : null)
+  }, [onStage, activeId])
+  useEffect(() => () => setThemeColor(null), [])
+
+  // Phones: a sideways swipe on the stage goes to the next or previous project, like a carousel. Not on the timeline,
+  // which scrolls sideways itself.
+  useSwipe(stickyRef, {
+    directions: ['left', 'right'],
+    enabled: compact && !paused,
+    canStart: (_el, target) => !(target instanceof Element && target.closest('.timeline')),
+    onSwipe: (d) => jumpTo(Math.min(Math.max(active + (d === 'left' ? 1 : -1), 0), last), true),
+  })
+
+  // Phones: when the scroll comes to rest between two projects, it settles on the nearer one, so a project is never
+  // left half drawn. Waits for the scroll to end (momentum included), and never runs under a window, whose scroll lock
+  // moves the page by itself.
+  const pausedRef = useRef(paused)
+  useEffect(() => {
+    pausedRef.current = paused
+  }, [paused])
+  useEffect(() => {
+    if (!compact || last < 1) return
+    let touching = false
+    let timer = 0
+    const settle = () => {
+      if (touching || pausedRef.current) return
+      const m = measure()
+      const target = m && snapTarget(window.scrollY, m.top, m.travel, chapters.length)
+      if (target !== null && target !== undefined) scrollToTarget(target, { smooth: true })
+    }
+    const native = 'onscrollend' in window
+    // without the scrollend event (older Safari), a short pause in scroll events stands in for it
+    const onScroll = () => {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(settle, 180)
+    }
+    const onTouchStart = () => {
+      touching = true
+      window.clearTimeout(timer)
+    }
+    const onTouchEnd = () => {
+      touching = false
+      if (!native) onScroll()
+    }
+    if (native) window.addEventListener('scrollend', settle)
+    else window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('touchstart', onTouchStart, { passive: true })
+    window.addEventListener('touchend', onTouchEnd, { passive: true })
+    window.addEventListener('touchcancel', onTouchEnd, { passive: true })
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('scrollend', settle)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('touchstart', onTouchStart)
+      window.removeEventListener('touchend', onTouchEnd)
+      window.removeEventListener('touchcancel', onTouchEnd)
+    }
+    // measure reads refs only; chapters.length is the only input that changes the rest points
+  }, [compact, last, chapters.length])
 
   // the window flies out of the cover shown in the shelf; without one (static chapters) it just opens
   const open = (id: string, index: number) => {

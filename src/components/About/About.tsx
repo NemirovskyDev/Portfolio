@@ -3,6 +3,7 @@ import { projects } from '../../data/projects'
 import { gsap, ScrollTrigger, useGSAP } from '../../lib/gsap'
 import { t } from '../../lib/i18n'
 import { SKILL_GROUPS as groups } from '../../lib/skills'
+import { useIsCompact } from '../../lib/useMediaQuery'
 import { useAppState } from '../../state/AppState'
 import { SkillIcon } from './SkillIcon'
 import './About.css'
@@ -48,16 +49,42 @@ export function About({ animated, onOpenProject, focusSkill }: Props) {
   const root = useRef<HTMLElement>(null)
   const triggers = useRef(new Map<string, HTMLButtonElement>())
   const [openId, setOpenId] = useState<string | null>(null)
+  // Phones: the groups fold like an accordion (all closed at first), so the 40-odd tools do not make one endless list
+  const compact = useIsCompact()
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set())
+  const isShown = (groupId: string) => !compact || expanded.has(groupId)
+  const toggleGroup = (groupId: string) =>
+    setExpanded((prev) => {
+      const next = new Set(prev)
+      if (next.has(groupId)) next.delete(groupId)
+      else next.add(groupId)
+      return next
+    })
+  // a group that opens or closes changes the page height: every scroll trigger below must measure again
+  useEffect(() => {
+    if (!compact) return
+    const id = requestAnimationFrame(() => ScrollTrigger.refresh())
+    return () => cancelAnimationFrame(id)
+  }, [expanded, compact])
 
   const focusId = focusSkill?.id
   const focusN = focusSkill?.n
   useEffect(() => {
     if (!focusId) return
-    const btn = triggers.current.get(focusId)
-    if (!btn) return
-    setOpenId(focusId)
-    btn.scrollIntoView?.({ block: 'center' }) // optional call: jsdom has no scrollIntoView
-    btn.focus()
+    // a closed group hides its tools: open it first, then focus once it is on the page
+    // (the state changes go in a frame too: set straight in the effect they would render the page twice in a row)
+    const group = groups.find((g) => g.itens.some((it) => it.id === focusId))
+    let frame = requestAnimationFrame(() => {
+      if (group) setExpanded((prev) => (prev.has(group.id) ? prev : new Set(prev).add(group.id)))
+      setOpenId(focusId)
+      frame = requestAnimationFrame(() => {
+        const btn = triggers.current.get(focusId)
+        if (!btn) return
+        btn.scrollIntoView?.({ block: 'center' }) // optional call: jsdom has no scrollIntoView
+        btn.focus()
+      })
+    })
+    return () => cancelAnimationFrame(frame)
   }, [focusId, focusN])
 
   // Esc closes and hands focus back to the item; a press outside only closes (the click keeps the focus it chose).
@@ -192,9 +219,24 @@ export function About({ animated, onOpenProject, focusSkill }: Props) {
           {groups.map((g, i) => (
             <div key={g.id} className="skill-group" data-i={i}>
               <h3>
-                <Words text={g.grupo[lang]} />
+                {compact ? (
+                  <button type="button" className="skill-group-toggle" aria-expanded={isShown(g.id)} aria-controls={`skill-list-${g.id}`} onClick={() => toggleGroup(g.id)}>
+                    <span className="skill-group-name">
+                      <Words text={g.grupo[lang]} />
+                    </span>
+                    <span className="skill-group-count">
+                      <span aria-hidden="true">{g.itens.length}</span>
+                      <span className="sr-only">, {t('about.toolsCount', lang).replace('{n}', String(g.itens.length))}</span>
+                    </span>
+                    <svg className="skill-group-chevron" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+                      <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </button>
+                ) : (
+                  <Words text={g.grupo[lang]} />
+                )}
               </h3>
-              <ul role="list">
+              <ul id={`skill-list-${g.id}`} role="list" hidden={!isShown(g.id)}>
                 {g.itens.map((it) => {
                   const open = openId === it.id
                   const panelId = `skill-panel-${it.id}`

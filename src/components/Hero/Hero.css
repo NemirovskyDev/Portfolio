@@ -30,7 +30,7 @@
   margin: 0;
   font-family: var(--display);
   /* the name is the whole first screen: as wide as the window allows, but two lines must still leave room for what follows */
-  font-size: clamp(4rem, min(24vw, 30svh), 17rem);
+  font-size: clamp(min(4rem, 20vw), min(24vw, 30svh), 17rem); /* the floor gives way to the width when the visitor enlarges the text */
   font-weight: 400;
   line-height: 0.9;
   text-transform: uppercase;
@@ -78,3 +78,12 @@
   color: var(--accent-chapter);
 }
 .hero-scroll { color: var(--ink); opacity: 0.7; font-weight: 400; }
+
+/* A phone on its side: the name shrinks with the height, so the buttons are still on the first screen */
+@media (max-height: 500px) and (orientation: landscape) {
+  .hero-body { padding: 64px var(--gutter) 20px; }
+  .hero-title { font-size: clamp(min(3rem, 12vw), 25svh, 17rem); }
+  .hero-sub { margin-top: 10px; }
+  .hero-actions { margin-top: 14px; }
+  .hero-meta { margin-top: 12px; }
+}

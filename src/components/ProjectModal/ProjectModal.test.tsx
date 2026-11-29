@@ -420,3 +420,32 @@ describe('ProjectModal cover flight', () => {
     expect(clone()).toBeNull()
   })
 })
+
+describe('share', () => {
+  it('opens the phone share sheet with the project link when there is one', async () => {
+    const share = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'share', { value: share, configurable: true })
+    window.location.hash = '#/p/reveste'
+    renderWithState(<ProjectModal project={reveste} onClose={() => {}} />)
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Compartilhar' }))
+    expect(share).toHaveBeenCalledWith({ title: reveste.titulo.pt, url: window.location.href })
+    Reflect.deleteProperty(navigator, 'share')
+  })
+
+  it('copies the link without a share sheet, and shows it to copy by hand when that fails too', async () => {
+    // userEvent installs its own clipboard, so the stub goes in after it
+    const user = userEvent.setup()
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    const { unmount } = renderWithState(<ProjectModal project={reveste} onClose={() => {}} />)
+    await user.click(screen.getByRole('button', { name: 'Compartilhar' }))
+    expect(writeText).toHaveBeenCalledWith(window.location.href)
+    expect(screen.getByRole('status')).toHaveTextContent('Link copiado')
+    unmount()
+
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: vi.fn().mockRejectedValue(new Error('blocked')) }, configurable: true })
+    renderWithState(<ProjectModal project={reveste} onClose={() => {}} />)
+    await user.click(screen.getByRole('button', { name: 'Compartilhar' }))
+    expect(screen.getByRole('status')).toHaveTextContent(window.location.href)
+  })
+})

@@ -122,3 +122,8 @@
   .modal-close { margin-top: calc(12px + env(safe-area-inset-top)); margin-right: max(12px, env(safe-area-inset-right)); }
   .modal-body { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
 }
+
+/* the share button sits under the project's own links; its message stays in the flow so nothing jumps over it */
+.modal-share { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 8px; }
+.modal-share-status { margin: 0; font-size: 0.875rem; overflow-wrap: anywhere; }
+.modal-share-status:empty { display: none; }

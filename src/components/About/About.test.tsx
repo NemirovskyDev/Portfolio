@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mockReducedMotion, renderWithState } from '../../test/utils'
 import { SKILL_GROUPS, skillId } from '../../lib/skills'
@@ -6,6 +7,9 @@ import { projects } from '../../data/projects'
 import { AppStateProvider } from '../../state/AppState'
 import { LangToggle } from '../LangToggle'
 import { About } from './About'
+
+vi.mock('../../lib/useMediaQuery', async (orig) => ({ ...(await orig<object>()), useIsCompact: vi.fn(() => false) }))
+import { useIsCompact } from '../../lib/useMediaQuery'
 
 const title = (id: string) => projects.find((p) => p.id === id)!.titulo.pt
 
@@ -92,14 +96,14 @@ describe('About skills', () => {
     expect(btn).toHaveAttribute('aria-expanded', 'false')
   })
 
-  it('focusSkill opens that skill and focuses it, and a new request n opens it again', () => {
+  it('focusSkill opens that skill and focuses it, and a new request n opens it again', async () => {
     const id = skillId('entrega', 'pytest')
     expect(SKILL_GROUPS.flatMap((g) => g.itens).some((i) => i.id === id)).toBe(true)
     const onOpenProject = vi.fn()
     const { rerender } = renderWithState(<About animated={false} onOpenProject={onOpenProject} focusSkill={{ id, n: 1 }} />)
     const btn = screen.getByRole('button', { name: 'pytest' })
-    expect(btn).toHaveAttribute('aria-expanded', 'true')
-    expect(btn).toHaveFocus()
+    await waitFor(() => expect(btn).toHaveAttribute('aria-expanded', 'true'))
+    await waitFor(() => expect(btn).toHaveFocus())
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(btn).toHaveAttribute('aria-expanded', 'false')
     rerender(
@@ -107,6 +111,29 @@ describe('About skills', () => {
         <About animated={false} onOpenProject={onOpenProject} focusSkill={{ id, n: 2 }} />
       </AppStateProvider>,
     )
-    expect(btn).toHaveAttribute('aria-expanded', 'true')
+    await waitFor(() => expect(btn).toHaveAttribute('aria-expanded', 'true'))
+  })
+})
+
+describe('About on phones (accordion)', () => {
+  it('starts with every group closed, opens one on tap and says how many tools it holds', async () => {
+    vi.mocked(useIsCompact).mockReturnValue(true)
+    renderWithState(<About animated={false} onOpenProject={() => {}} />)
+    const first = SKILL_GROUPS[0]
+    const toggle = screen.getByRole('button', { name: `${first.grupo.pt}, ${first.itens.length} ferramentas` })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByRole('button', { name: first.itens[0].pt })).toBeNull() // hidden list: not reachable
+    await userEvent.setup().click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('button', { name: first.itens[0].pt })).toBeInTheDocument()
+    vi.mocked(useIsCompact).mockReturnValue(false)
+  })
+
+  it('a request from the search opens the closed group of that tool before focusing it', async () => {
+    vi.mocked(useIsCompact).mockReturnValue(true)
+    const id = skillId('entrega', 'pytest')
+    renderWithState(<About animated={false} onOpenProject={() => {}} focusSkill={{ id, n: 1 }} />)
+    await waitFor(() => expect(screen.getByRole('button', { name: 'pytest' })).toHaveFocus())
+    vi.mocked(useIsCompact).mockReturnValue(false)
   })
 })

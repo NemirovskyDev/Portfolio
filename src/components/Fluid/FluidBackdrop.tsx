@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import type { Progress } from '../../lib/progress'
 import type { FluidColors } from '../../lib/palette'
+import { useIdle } from '../../lib/useIdle'
 import { CanvasBoundary } from '../CanvasBoundary'
 import './FluidBackdrop.css'
 
@@ -41,6 +42,8 @@ function useOnScreen(ref: RefObject<HTMLElement | null>): boolean {
 export function FluidBackdrop({ colors, intensity = 1, live, scroll, paused = false }: Props) {
   const root = useRef<HTMLDivElement>(null)
   const running = useOnScreen(root) && !paused
+  // three.js is fetched only once the first screen has loaded; until then the still gradient is the whole backdrop
+  const idle = useIdle()
   // the still version uses the same colours, so the swap to the live field is a soft change, not a flash
   const still = {
     '--fluid-base': colors.base,
@@ -53,7 +56,7 @@ export function FluidBackdrop({ colors, intensity = 1, live, scroll, paused = fa
   return (
     <div ref={root} className="fluid" style={still} aria-hidden="true">
       <div className="fluid-still" />
-      {live && (
+      {live && idle && (
         <CanvasBoundary fallback={null}>
           <Suspense fallback={null}>
             <div className="fluid-live">

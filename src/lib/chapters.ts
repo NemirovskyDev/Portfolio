@@ -30,3 +30,21 @@ export function activeIndex(f: number, count: number): number {
   if (Number.isNaN(f)) return 0
   return Math.min(Math.max(Math.round(f), 0), last)
 }
+
+/** Under this many pixels from a chapter's rest point the scroll is already there; snapping would only jitter. */
+export const SNAP_TOLERANCE_PX = 4
+
+/**
+ * Where the scroll should settle so one project sits whole on screen, or null to leave it where it is.
+ * `y` is the window's scroll, `top` the stage's page offset and `travel` how far the stage scrolls (its height minus
+ * the window). Only strictly inside the stage: at its two ends the visitor is entering or leaving, and must not be
+ * pulled back.
+ */
+export function snapTarget(y: number, top: number, travel: number, count: number): number | null {
+  const last = count - 1
+  if (last < 1 || travel <= 0 || !Number.isFinite(y) || y <= top || y >= top + travel) return null
+  const step = travel / last
+  const index = Math.round((y - top) / step)
+  const target = top + index * step
+  return Math.abs(target - y) <= SNAP_TOLERANCE_PX ? null : target
+}

@@ -90,7 +90,7 @@ describe('index and modal', () => {
     const panel = screen.getByRole('dialog', { name: 'Todos os projetos' })
     await user.click(within(panel).getByRole('button', { name: 'Tabbit' }))
     expect(window.location.hash).toBe('#/p/tabbit')
-    expect(screen.getByRole('dialog', { name: 'Tabbit' })).toBeInTheDocument()
+    expect(await screen.findByRole('dialog', { name: 'Tabbit' })).toBeInTheDocument()
     expect(screen.queryByRole('dialog', { name: 'Todos os projetos' })).toBeNull()
   })
 
@@ -102,10 +102,10 @@ describe('index and modal', () => {
     expect(screen.queryByRole('dialog', { name: 'Todos os projetos' })).toBeNull()
   })
 
-  it('a deep link opens the project, and an unknown one shows only the page', () => {
+  it('a deep link opens the project, and an unknown one shows only the page', async () => {
     window.location.hash = '#/p/jarvis'
     const { unmount } = renderHome()
-    expect(screen.getByRole('dialog', { name: 'Jarvis' })).toBeInTheDocument()
+    expect(await screen.findByRole('dialog', { name: 'Jarvis' })).toBeInTheDocument()
     unmount()
     window.location.hash = '#/p/nao-existe'
     renderHome()
@@ -116,7 +116,7 @@ describe('index and modal', () => {
     const user = userEvent.setup()
     window.location.hash = '#/p/reveste'
     renderHome()
-    await user.click(screen.getByRole('button', { name: 'Fechar' }))
+    await user.click(await screen.findByRole('button', { name: 'Fechar' }))
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(window.scrollTo).not.toHaveBeenCalled()
   })
@@ -146,7 +146,7 @@ describe('static mode', () => {
     const user = userEvent.setup()
     renderHome()
     await user.click(screen.getAllByRole('button', { name: /^Ver detalhes/ })[0])
-    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
   })
 })
 
