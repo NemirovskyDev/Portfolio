@@ -51,7 +51,11 @@
 .skill-btn {
   display: block;
   width: 100%;
-  padding: 2px 0 2px 14px;
+  /* the icon sits in the left padding (absolutely placed), so a name that wraps lines up under its first letter, not under the icon;
+     a text-indent would be inherited by the word boxes and pile them on top of each other */
+  --pad-y: 2px;
+  position: relative;
+  padding: var(--pad-y) 0 var(--pad-y) calc(14px + 1.7em);
   font: inherit;
   text-align: left;
   color: inherit;
@@ -129,6 +133,30 @@
 /* A finger needs 44px; on a touch screen the rows and chips grow their padding, not their type. */
 @media (pointer: coarse) {
   /* padding, not flex: the words are separate spans, and a flex container would swallow the spaces between them */
-  .skill-btn { padding-block: 10px; }
+  .skill-btn { --pad-y: 10px; }
   .skill-chip { min-height: 44px; padding-block: 10px; }
+}
+
+/* Tool marks: one tone with the text (currentColor), so the page palette decides the colour; they warm up with the skill. */
+.skill-icon {
+  position: absolute;
+  left: 14px;
+  top: calc(var(--pad-y) + 0.15em); /* centred on the first line: (line-height 1.4 - icon 1.1) / 2 */
+  width: 1.1em;
+  height: 1.1em;
+  opacity: 0.8;
+  transition: color 0.2s, opacity 0.2s;
+}
+.skill-btn[aria-expanded='true'] .skill-icon { opacity: 1; }
+@media (hover: hover) {
+  .skill-btn:hover .skill-icon { opacity: 1; }
+}
+
+/* Phones: two skills per row (a single column of 38 rows is a very long scroll), and the "used in" strip spans both columns
+   so it never runs off the screen from the second one. */
+@media (max-width: 520px) {
+  .skill-group ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; }
+  .skill-group li { font-size: 0.9375rem; }
+  .skill-used { width: calc(200% + 12px); max-width: none; }
+  .skill-group li:nth-child(even) .skill-used { left: auto; right: 0; }
 }

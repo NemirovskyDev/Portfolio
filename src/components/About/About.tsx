@@ -4,6 +4,7 @@ import { gsap, ScrollTrigger, useGSAP } from '../../lib/gsap'
 import { t } from '../../lib/i18n'
 import { SKILL_GROUPS as groups } from '../../lib/skills'
 import { useAppState } from '../../state/AppState'
+import { SkillIcon } from './SkillIcon'
 import './About.css'
 
 type Props = {
@@ -209,6 +210,7 @@ export function About({ animated, onOpenProject, focusSkill }: Props) {
                         aria-controls={panelId}
                         onClick={() => setOpenId(open ? null : it.id)}
                       >
+                        <SkillIcon groupId={g.id} id={it.id} />
                         <Words text={it[lang]} />
                       </button>
                       {open && (
