@@ -1,7 +1,8 @@
 .hero {
   position: relative;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
+  justify-content: center;
   min-height: 100svh;
   overflow: hidden;
   color: var(--ink);
@@ -22,12 +23,14 @@
   z-index: 2;
   width: 100%;
   max-width: 1200px;
-  padding: calc(7svh + 80px) var(--gutter) calc(7svh + 24px);
+  padding: calc(4svh + 72px) var(--gutter) calc(4svh + 24px);
+  text-align: center;
 }
 .hero-title {
   margin: 0;
   font-family: var(--display);
-  font-size: clamp(4rem, 17vw, 13rem);
+  /* the name is the whole first screen: as wide as the window allows, but two lines must still leave room for what follows */
+  font-size: clamp(4rem, min(24vw, 30svh), 17rem);
   font-weight: 400;
   line-height: 0.9;
   text-transform: uppercase;
@@ -39,12 +42,12 @@
 .hero-word { display: inline-block; }
 .hero-sub {
   max-width: 62ch;
-  margin: 20px 0 0;
+  margin: 20px auto 0;
   font-size: clamp(1rem, 1.4vw, 1.25rem);
   line-height: 1.5;
   opacity: 0.9;
 }
-.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
 .hero-cta,
 .hero-ghost {
   min-height: 44px;
@@ -66,6 +69,7 @@
 .hero-meta {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 4px 20px;
   margin: 28px 0 0;
   font-size: 0.875rem;

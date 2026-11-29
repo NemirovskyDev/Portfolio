@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react'
 import type { Project } from '../lib/types'
 import { buildChapters } from '../lib/chapters'
 import { t } from '../lib/i18n'
-import { ScrollTrigger } from '../lib/gsap'
+import { gsap, ScrollTrigger, useGSAP } from '../lib/gsap'
 import { fluidColors, paletteFor } from '../lib/palette'
 import { useCinemaMode } from '../lib/useCinemaMode'
 import { useHashProject } from '../lib/useHashProject'
@@ -54,6 +54,7 @@ export function Home({ projects }: Props) {
   const [focusSkill, setFocusSkill] = useState<{ id: string; n: number } | null>(null)
   const skillTimer = useRef<number>(0)
   const main = useRef<HTMLElement>(null)
+  const topbar = useRef<HTMLElement>(null)
   // a window over the page hides everything behind it, so the 3D and the gradients stop drawing
   const covered = Boolean(open) || indexOpen || paletteOpen
   // The modal and the index own the wheel while open; Lenis would keep moving the page underneath.
@@ -101,9 +102,24 @@ export function Home({ projects }: Props) {
     main.current?.querySelector<HTMLElement>('.hero-title')?.focus({ preventScroll: true })
   }
 
+  // The tabs are discovered with the page: they fade in one after the other once the name has risen. Opacity only, so the
+  // magnetic hover (which moves these buttons with transforms) is never fighting the entrance.
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia()
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap
+          .timeline({ delay: 0.9, defaults: { ease: 'power2.out' } })
+          .from('.wordmark', { opacity: 0, duration: 0.6 })
+          .from('.topbar-actions .sitenav-link, .topbar-actions .topbar-btn, .topbar-actions .lang-toggle', { opacity: 0, duration: 0.5, stagger: 0.1 }, '-=0.3')
+      })
+    },
+    { scope: topbar, dependencies: [] },
+  )
+
   return (
     <>
-      <header className="topbar" data-scrolled={scrolled}>
+      <header ref={topbar} className="topbar" data-scrolled={scrolled}>
         <button type="button" className="wordmark" aria-label={t('nav.home', lang)} onClick={toTop}>
           <span className="wordmark-full">{t('site.fullName', lang)}</span>
           {/* the full name does not fit next to the phone's buttons; the accessible name stays the aria-label */}

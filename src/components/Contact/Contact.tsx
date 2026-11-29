@@ -27,13 +27,14 @@ export function Contact({ colors, live, animated, onTop, paused = false }: Props
       if (!animated) return
       const mm = gsap.matchMedia()
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.from('.contact-body > *', {
-          opacity: 0,
-          y: 32,
-          stagger: 0.12,
-          duration: 0.8,
-          ease: 'power3.out',
-          scrollTrigger: { trigger: root.current, start: 'top 70%', once: true },
+        // each part is written by the scroll as it crosses the lower part of the window (see About on narrow screens)
+        gsap.utils.toArray<HTMLElement>('.contact-body > *', root.current).forEach((part) => {
+          gsap.from(part, {
+            opacity: 0,
+            y: 40,
+            ease: 'none',
+            scrollTrigger: { trigger: part, start: 'clamp(top 95%)', end: 'clamp(top 70%)', scrub: 0.4 },
+          })
         })
       })
     },

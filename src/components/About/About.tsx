@@ -155,15 +155,16 @@ export function About({ animated, onOpenProject, focusSkill }: Props) {
           el.classList.remove('about--pinned')
         }
       })
-      // Narrow screens: no pin, each part rises once as it enters.
+      // Narrow screens: no pin (a pinned page fights the phone's own scroll), but each part is still written by the scroll:
+      // it rises while it crosses the lower part of the window, and goes back if the visitor scrolls up.
       mm.add(`${calm} and (max-width: 860px)`, () => {
-        gsap.from('.about-head > *, .skill-group', {
-          opacity: 0,
-          y: 32,
-          stagger: 0.1,
-          duration: 0.7,
-          ease: 'power2.out',
-          scrollTrigger: { trigger: root.current, start: 'top 75%', once: true },
+        gsap.utils.toArray<HTMLElement>('.about-head > *, .skill-group', root.current).forEach((part) => {
+          gsap.from(part, {
+            opacity: 0,
+            y: 40,
+            ease: 'none',
+            scrollTrigger: { trigger: part, start: 'clamp(top 92%)', end: 'clamp(top 62%)', scrub: 0.4 },
+          })
         })
       })
     },
