@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { useState } from 'react'
 import { act, fireEvent, renderHook, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { ProjectModal } from './ProjectModal'
+import { ProjectModal, shareUrl } from './ProjectModal'
 import { useHashProject } from '../../lib/useHashProject'
 import { AppStateProvider } from '../../state/AppState'
 import { setCoverOrigin, takeCoverOrigin } from '../../lib/coverOrigin'
@@ -418,6 +418,35 @@ describe('ProjectModal cover flight', () => {
     setCoverOrigin(origin)
     renderWithState(<ProjectModal project={reveste} onClose={() => {}} />)
     expect(clone()).toBeNull()
+  })
+})
+
+describe('last update', () => {
+  it('shows when the repository was last updated, in the visitor language', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response(JSON.stringify({ pushed_at: '2026-11-30T12:00:00Z' }), { status: 200 }))))
+    renderWithState(<ProjectModal project={reveste} onClose={() => {}} />)
+    const time = await screen.findByText(/30 de nov\.? de 2026/)
+    expect(time.tagName).toBe('TIME')
+    expect(time).toHaveAttribute('datetime', '2026-11-30T12:00:00.000Z')
+    expect(time.parentElement).toHaveTextContent(/^Atualizado em/)
+  })
+
+  it('shows nothing when GitHub cannot be reached (tests run offline)', async () => {
+    renderWithState(<ProjectModal project={reveste} onClose={() => {}} />)
+    await act(() => new Promise((r) => setTimeout(r, 0)))
+    expect(screen.queryByText(/Atualizado em/)).toBeNull()
+  })
+})
+
+describe('shareUrl', () => {
+  it('on the published site points at the project share page, which carries its own preview', () => {
+    window.history.replaceState(null, '', '/Portfolio/#/p/reveste')
+    expect(shareUrl('reveste', true)).toBe(`${window.location.origin}/Portfolio/p/reveste/`)
+  })
+
+  it('in development keeps the current link, since the share pages exist only in the build', () => {
+    window.history.replaceState(null, '', '/#/p/reveste')
+    expect(shareUrl('reveste', false)).toBe(window.location.href)
   })
 })
 

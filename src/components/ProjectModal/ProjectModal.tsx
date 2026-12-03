@@ -6,6 +6,8 @@ import { takeCoverOrigin, type CoverOrigin } from '../../lib/coverOrigin'
 import { linkLabel, statusLabel, t } from '../../lib/i18n'
 import { buzz } from '../../lib/buzz'
 import { lockScroll } from '../../lib/scrollLock'
+import { projectPagePath } from '../../lib/projectPage'
+import { useRepoUpdated } from '../../lib/repoUpdated'
 import { useSwipe } from '../../lib/swipe'
 import { COMPACT_QUERY, useIsCompact } from '../../lib/useMediaQuery'
 import { useReducedMotion } from '../../lib/useReducedMotion'
@@ -40,13 +42,26 @@ function ShareIcon() {
 
 type ShareState = 'idle' | 'copied' | 'failed'
 
+/** "2 de dez. de 2026" / "Dec 2, 2026": the day only, in the visitor's language. */
+const formatDay = (d: Date, lang: Lang): string =>
+  new Intl.DateTimeFormat(lang === 'pt' ? 'pt-BR' : 'en-US', { day: 'numeric', month: 'short', year: 'numeric' }).format(d)
+
 /**
- * Shares the project's own link (the hash opens this window straight away). The phone's share sheet when there is one;
- * otherwise the link is copied; if both fail, the link is shown to copy by hand.
+ * The link to share. On the published site it is the project's share page (p/<id>/), which gives LinkedIn and WhatsApp
+ * the project's own preview and then opens this window; those pages exist only in the build, so in development the
+ * current #hash link is used.
  */
-function ShareButton({ title, lang }: { title: string; lang: Lang }) {
+export function shareUrl(id: string, prod: boolean = import.meta.env.PROD): string {
+  return prod ? new URL(projectPagePath(id), document.baseURI).href : window.location.href
+}
+
+/**
+ * Shares the project's own link. The phone's share sheet when there is one; otherwise the link is copied; if both fail,
+ * the link is shown to copy by hand.
+ */
+function ShareButton({ id, title, lang }: { id: string; title: string; lang: Lang }) {
   const [state, setState] = useState<ShareState>('idle')
-  const url = window.location.href
+  const url = shareUrl(id)
   const share = async () => {
     if (navigator.share) {
       try {
@@ -170,6 +185,7 @@ export function ProjectModal({ project, onClose }: Props) {
   const panel = useRef<HTMLDivElement>(null)
   const closeBtn = useRef<HTMLButtonElement>(null)
   const [noBackdrop, setNoBackdrop] = useState(false)
+  const updated = useRepoUpdated(project)
   const compact = useIsCompact()
   // a sheet on a phone closes with a swipe down, but only from the top: lower down the same gesture scrolls the content
   useSwipe(panel, { directions: ['down'], enabled: compact, onSwipe: onClose, canStart: (el) => el.scrollTop <= 0 })
@@ -267,6 +283,12 @@ export function ProjectModal({ project, onClose }: Props) {
         <div className="modal-body">
           <h2 id={titleId}>{project.titulo[lang]}</h2>
           <p className="modal-status">{statusLabel(project.status, lang)}</p>
+          {updated && (
+            <p className="modal-updated">
+              {t('modal.updated', lang)}{' '}
+              <time dateTime={updated.toISOString()}>{formatDay(updated, lang)}</time>
+            </p>
+          )}
           <p>{project.resumo[lang]}</p>
 
           {project.links?.length ? (
@@ -291,7 +313,7 @@ export function ProjectModal({ project, onClose }: Props) {
             </ul>
           ) : null}
 
-          <ShareButton title={project.titulo[lang]} lang={lang} />
+          <ShareButton id={project.id} title={project.titulo[lang]} lang={lang} />
 
           <h3>{t('modal.purpose', lang)}</h3>
           <p>{project.proposito[lang]}</p>

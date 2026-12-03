@@ -1,4 +1,7 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { t } from '../lib/i18n'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { hasWebGL } from '../lib/hasWebGL'
@@ -282,5 +285,13 @@ describe('keyboard', () => {
     await user.click(opener)
     await user.keyboard('{Escape}')
     expect(opener).toHaveFocus()
+  })
+})
+
+describe('first paint before the JavaScript', () => {
+  it('index.html shows the same name and line as the hero, so the swap to React changes nothing visible', () => {
+    const html = readFileSync(resolve(__dirname, '../../index.html'), 'utf8')
+    expect(html).toContain(`<h1>${t('site.name', 'pt')}</h1>`)
+    expect(html).toContain(`<p class="seo-line">${t('hero.line', 'pt')}</p>`)
   })
 })

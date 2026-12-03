@@ -49,6 +49,7 @@ const dict: Record<string, L10n> = {
   'hero.count': { pt: '{n} projetos', en: '{n} projects' },
   'hero.cta': { pt: 'Ver projetos', en: 'See the projects' },
   'hero.contact': { pt: 'Falar comigo', en: 'Get in touch' },
+  'modal.updated': { pt: 'Atualizado em', en: 'Updated' },
   'hero.highlights': { pt: 'Destaques:', en: 'Highlights:' },
   'chapter.facts': { pt: 'Em números', en: 'By the numbers' },
   'hero.scroll': { pt: 'Role para conhecer', en: 'Scroll to explore' },

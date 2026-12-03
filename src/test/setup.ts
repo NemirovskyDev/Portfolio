@@ -1,8 +1,17 @@
 import '@testing-library/jest-dom/vitest'
-import { afterEach } from 'vitest'
+import { afterEach, beforeEach, vi } from 'vitest'
 import { cleanup } from '@testing-library/react'
 
 afterEach(cleanup)
+
+// Tests never reach the network: the project window asks GitHub for the last update, and that must not depend on the
+// connection or spend the real rate limit. Each test starts offline with an empty session cache; a test that needs an
+// answer stubs fetch itself.
+beforeEach(() => {
+  sessionStorage.clear()
+  vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new Error('network disabled in tests'))))
+})
+afterEach(() => vi.unstubAllGlobals())
 
 // jsdom reports en-US, but the site follows the browser language on a first visit: tests start from a Brazilian
 // browser so the default stays Portuguese (AppState.test overrides this to check the detection itself)
