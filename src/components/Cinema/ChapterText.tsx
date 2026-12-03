@@ -86,11 +86,20 @@ export function ChapterContent({ chapter, index, onOpen, progress }: ContentProp
         <span>{statusLabel(project.status, lang)}</span>
       </p>
       <p className="chapter-summary">{project.resumo[lang]}</p>
-      <ul className="chapter-tags" role="list">
-        {project.stack.slice(0, MAX_TAGS).map((s) => (
-          <li key={s}>{s}</li>
-        ))}
-      </ul>
+      {project.numeros?.length ? (
+        // facts with numbers say more to a visitor in a hurry than the stack, which the project window lists in full
+        <ul className="chapter-tags chapter-facts" role="list" aria-label={t('chapter.facts', lang)}>
+          {project.numeros.map((n) => (
+            <li key={n.pt}>{n[lang]}</li>
+          ))}
+        </ul>
+      ) : (
+        <ul className="chapter-tags" role="list">
+          {project.stack.slice(0, MAX_TAGS).map((s) => (
+            <li key={s}>{s}</li>
+          ))}
+        </ul>
+      )}
       <button
         type="button"
         className="chapter-open roll-host"

@@ -4,6 +4,8 @@ const STATUS: readonly Status[] = ['concluido', 'no-ar', 'em-andamento']
 
 type Options = { strict?: boolean }
 
+const MAX_NUMEROS = 3
+
 class ProjectError extends Error {
   constructor(id: string, field: string, detail: string) {
     super(`project "${id}": ${field} ${detail}`)
@@ -92,6 +94,13 @@ function parseProject(raw: unknown): Project {
   if (!STATUS.includes(status)) throw new ProjectError(id, 'status', `must be one of ${STATUS.join(', ')}`)
   if (!Array.isArray(raw.stack) || raw.stack.some((s) => !str(s))) throw new ProjectError(id, 'stack', 'must be a list of strings')
 
+  let numeros: L10n[] | undefined
+  if (raw.numeros !== undefined) {
+    numeros = list(id, 'numeros', raw.numeros).map((n, i) => l10n(id, `numeros[${i}]`, n))
+    // the stage has room for one short row; more would push the "see details" button off small screens
+    if (!numeros.length || numeros.length > MAX_NUMEROS) throw new ProjectError(id, 'numeros', `must have 1 to ${MAX_NUMEROS} items`)
+  }
+
   let links: Project['links']
   if (raw.links !== undefined) {
     const ok =
@@ -111,6 +120,7 @@ function parseProject(raw: unknown): Project {
     proposito: l10n(id, 'proposito', raw.proposito),
     papel: l10n(id, 'papel', raw.papel),
     stack: (raw.stack as string[]).map((s) => s.trim()),
+    ...(numeros ? { numeros } : {}),
     status,
     ...(links ? { links } : {}),
     ...(raw.funcionalidades !== undefined

@@ -94,6 +94,17 @@ describe('index and modal', () => {
     expect(screen.queryByRole('dialog', { name: 'Todos os projetos' })).toBeNull()
   })
 
+  it('the hero highlights open the four picked projects directly', async () => {
+    const user = userEvent.setup()
+    renderHome()
+    const list = screen.getByRole('list', { name: 'Destaques:' })
+    const buttons = within(list).getAllByRole('button')
+    expect(buttons.map((b) => b.textContent)).toEqual(['Tô saindo', 'Jarvis', 'Orquestrador multiagente', 'TradingBot'])
+    await user.click(buttons[1])
+    expect(window.location.hash).toBe('#/p/jarvis')
+    expect(await screen.findByRole('dialog', { name: 'Jarvis' })).toBeInTheDocument()
+  })
+
   it('Esc closes the index panel', async () => {
     const user = userEvent.setup()
     renderHome()
@@ -257,7 +268,9 @@ describe('about', () => {
   it('lists every skill group with its items', () => {
     renderHome()
     expect(screen.getByRole('heading', { level: 3, name: 'IA e agentes' })).toBeInTheDocument()
-    expect(screen.getAllByText('Prompt engineering').length).toBeGreaterThan(0)
+    // by role: About writes each item word by word, so the text is split across boxes (the accessible name is whole)
+    const about = document.getElementById('sobre')!
+    expect(within(about).getByRole('button', { name: 'Prompt engineering' })).toBeInTheDocument()
   })
 })
 

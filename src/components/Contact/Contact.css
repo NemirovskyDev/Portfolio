@@ -43,6 +43,8 @@
   min-height: 44px;
   padding: 0 24px;
   font-weight: 600;
+  /* the pill already reads as clickable; links keep the same look as the copy button */
+  text-decoration: none;
   border-radius: 999px;
   border: 2px solid var(--accent-chapter);
 }

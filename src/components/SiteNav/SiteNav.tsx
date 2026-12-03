@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import contact from '../../data/contact.json'
 import { t } from '../../lib/i18n'
 import { scrollToTarget } from '../../lib/useSmoothScroll'
 import { useAppState } from '../../state/AppState'
@@ -69,6 +70,13 @@ export function SiteNav({ extras }: Props) {
             </button>
           </li>
         ))}
+        <li>
+          {/* a file, not a section: a real link so it can be opened in a new tab or saved */}
+          <a className="sitenav-link roll-host" data-magnetic="0.3" href={contact.resume[lang]} download onClick={() => setOpen(false)}>
+            <RollText>{t('nav.resume', lang)}</RollText>
+            <span className="sr-only"> ({t('resume.format', lang)})</span>
+          </a>
+        </li>
         {extras?.(() => setOpen(false))}
       </ul>
     </nav>

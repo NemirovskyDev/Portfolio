@@ -71,6 +71,10 @@ export function Contact({ colors, live, animated, onTop, paused = false }: Props
           <button type="button" className="contact-ghost roll-host" data-magnetic="0.35" onClick={copyEmail}>
             <RollText>{t('contact.copy', lang)}</RollText>
           </button>
+          <a className="contact-ghost roll-host" data-magnetic="0.35" href={contact.resume[lang]} download>
+            <RollText>{t('resume.download', lang)}</RollText>
+            <span className="sr-only"> ({t('resume.format', lang)})</span>
+          </a>
           {links.map((l) => (
             <a key={l.key} className="contact-ghost roll-host" data-magnetic="0.35" href={l.url} target="_blank" rel="noopener noreferrer">
               <RollText>{t(l.key, lang)}</RollText>

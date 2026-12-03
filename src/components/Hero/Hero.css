@@ -66,6 +66,38 @@
   .hero-ghost:hover { border-color: var(--accent-chapter); }
 }
 
+/* "Highlights: A · B · C · D": quiet text links under the buttons, each with a full touch target */
+.hero-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  /* no separator dots: where the line wraps one would start the next line; the underline already marks each link */
+  gap: 0 14px;
+  margin-top: 16px;
+  font-size: 0.9375rem;
+}
+.hero-highlights > span { opacity: 0.7; }
+.hero-highlights ul { display: contents; margin: 0; padding: 0; list-style: none; }
+.hero-highlights li { display: flex; align-items: center; }
+.hero-highlight {
+  min-height: 44px;
+  padding: 0 4px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent-chapter) 70%, transparent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .hero-highlight:hover { color: var(--accent-chapter); }
+}
+
 .hero-meta {
   display: flex;
   flex-wrap: wrap;
@@ -85,5 +117,6 @@
   .hero-title { font-size: clamp(min(3rem, 12vw), 25svh, 17rem); }
   .hero-sub { margin-top: 10px; }
   .hero-actions { margin-top: 14px; }
+  .hero-highlights { margin-top: 6px; }
   .hero-meta { margin-top: 12px; }
 }

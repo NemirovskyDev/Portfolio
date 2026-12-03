@@ -1,7 +1,7 @@
 import { lazy, Suspense, useMemo, type ReactNode } from 'react'
 import type { Progress } from '../../lib/progress'
 import { hasWebGL } from '../../lib/hasWebGL'
-import { useIdle } from '../../lib/useIdle'
+import { useDecorReady } from '../../lib/useIdle'
 import { useReducedMotion } from '../../lib/useReducedMotion'
 import { CanvasBoundary } from '../CanvasBoundary'
 import './StageCanvas.css'
@@ -15,8 +15,9 @@ type Props = { covers: string[]; backdrops: string[]; progress: Progress; fallba
 export function StageCanvas({ covers, backdrops, progress, fallback, paused = false }: Props) {
   const reduce = useReducedMotion()
   const supported = useMemo(() => !reduce && covers.length > 0 && hasWebGL(), [reduce, covers.length])
-  // the scene waits for the first screen to finish loading (see useIdle); the flat covers stand in until then
-  const idle = useIdle()
+  // the scene waits for the first screen to finish loading, and on a phone for the first touch or scroll (see
+  // useDecorReady); the flat covers stand in until then
+  const idle = useDecorReady()
 
   if (!supported) return <>{fallback}</>
   return (

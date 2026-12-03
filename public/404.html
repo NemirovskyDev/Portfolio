@@ -1,0 +1,98 @@
+<!doctype html>
+<!--
+  GitHub Pages serves this file for any address under /Portfolio/ that does not exist. It is plain HTML on purpose:
+  it must work without the app bundle, whose file names change on every build. Colours mirror src/styles/tokens.css.
+-->
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Página não encontrada | Bernardo Nemirovsky</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#08090c" />
+    <link rel="icon" type="image/svg+xml" href="/Portfolio/favicon.svg" />
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; min-height: 100%; }
+      body {
+        display: grid;
+        place-content: center;
+        min-height: 100svh;
+        padding: 32px max(24px, env(safe-area-inset-right)) 32px max(24px, env(safe-area-inset-left));
+        font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+        color: #f4f2ee;
+        background: radial-gradient(120% 80% at 50% 0%, #1b1a14 0%, #08090c 60%);
+        text-align: center;
+      }
+      .code {
+        margin: 0;
+        font-family: 'League Gothic', 'Arial Narrow', sans-serif;
+        font-size: min(42vw, 16rem);
+        font-stretch: condensed;
+        font-weight: 700;
+        line-height: 0.85;
+        color: #f5b83d;
+      }
+      h1 {
+        margin: 16px 0 8px;
+        font-family: 'League Gothic', 'Arial Narrow', sans-serif;
+        font-size: clamp(2rem, 7vw, 3.5rem);
+        font-weight: 400;
+        line-height: 0.95;
+        text-transform: uppercase;
+      }
+      p { max-width: 44ch; margin: 0 auto; font-size: 1.05rem; line-height: 1.6; opacity: 0.85; }
+      a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        margin-top: 32px;
+        padding: 0 28px;
+        font-weight: 600;
+        color: #08090c;
+        text-decoration: none;
+        background: #f5b83d;
+        border: 2px solid #f5b83d;
+        border-radius: 999px;
+      }
+      a:focus-visible { outline: 3px solid #f4f2ee; outline-offset: 3px; }
+      @media (hover: hover) {
+        a:hover { color: #f5b83d; background: transparent; }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        a { transition: color 0.2s, background-color 0.2s; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="code" aria-hidden="true">404</p>
+      <h1 id="title">Esta página não existe</h1>
+      <p id="text">O endereço pode ter mudado ou ter sido digitado errado. Os projetos continuam todos no portfólio.</p>
+      <a id="back" href="/Portfolio/">Voltar ao portfólio</a>
+    </main>
+    <script>
+      // Same rule as the site (src/state/AppState.tsx): a saved choice wins, then the browser's languages, in order.
+      ;(function () {
+        var lang = null
+        try { lang = localStorage.getItem('lang') } catch (e) { /* blocked storage: fall through to the browser */ }
+        if (lang !== 'pt' && lang !== 'en') {
+          var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']
+          lang = list.length && list[0] ? 'en' : 'pt'
+          for (var i = 0; i < list.length; i++) {
+            var base = String(list[i]).toLowerCase().split('-')[0]
+            if (base === 'pt' || base === 'en') { lang = base; break }
+          }
+        }
+        if (lang !== 'en') return
+        document.documentElement.lang = 'en'
+        document.title = 'Page not found | Bernardo Nemirovsky'
+        document.getElementById('title').textContent = 'This page does not exist'
+        document.getElementById('text').textContent =
+          'The address may have changed or been mistyped. All the projects are still in the portfolio.'
+        document.getElementById('back').textContent = 'Back to the portfolio'
+      })()
+    </script>
+  </body>
+</html>

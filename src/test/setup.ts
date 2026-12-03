@@ -4,6 +4,11 @@ import { cleanup } from '@testing-library/react'
 
 afterEach(cleanup)
 
+// jsdom reports en-US, but the site follows the browser language on a first visit: tests start from a Brazilian
+// browser so the default stays Portuguese (AppState.test overrides this to check the detection itself)
+Object.defineProperty(navigator, 'languages', { value: ['pt-BR', 'pt'], configurable: true })
+Object.defineProperty(navigator, 'language', { value: 'pt-BR', configurable: true })
+
 // jsdom has no canvas; make the probe quiet (tests that need a context mock it themselves)
 HTMLCanvasElement.prototype.getContext = (() => null) as typeof HTMLCanvasElement.prototype.getContext
 

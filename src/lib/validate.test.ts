@@ -21,6 +21,26 @@ describe('validateProjects', () => {
     expect(ids).toEqual(['reveste', 'pkz', 'tabbit', 'to-saindo', 'orquestrador', 'companion', 'ap2', 'bombas', 'b3', 'tradingbot', 'jarvis', 'chat-amigos', 'zenkai'])
   })
 
+  it('gives every seed project 1 to 3 facts in both languages', () => {
+    for (const p of validateProjects(seed)) {
+      expect(p.numeros?.length, p.id).toBeGreaterThanOrEqual(1)
+      expect(p.numeros!.length, p.id).toBeLessThanOrEqual(3)
+      // the raw data must carry a real translation, not rely on the validator's Portuguese fallback
+      const raw = (seed as { id: string; numeros: { en?: string }[] }[]).find((r) => r.id === p.id)!
+      expect(raw.numeros.every((n) => Boolean(n.en?.trim())), p.id).toBe(true)
+    }
+  })
+
+  it('accepts up to 3 facts, fills a missing English with the Portuguese, and rejects an empty or longer list', () => {
+    const ok = validateProjects([{ ...valid, numeros: [{ pt: '1 dia' }] }], { strict: true })[0]
+    expect(ok.numeros).toEqual([{ pt: '1 dia', en: '1 dia' }])
+    expect(validateProjects([valid], { strict: true })[0]).not.toHaveProperty('numeros')
+    const four = Array.from({ length: 4 }, (_, i) => ({ pt: `${i}`, en: `${i}` }))
+    for (const numeros of [[], four, [{ pt: '' }], 'x']) {
+      expect(() => validateProjects([{ ...valid, numeros }], { strict: true })).toThrow(/"x".*numeros/)
+    }
+  })
+
   it('throws naming id and field when titulo.pt is missing (strict)', () => {
     const bad = { ...valid, titulo: { pt: '', en: 'Title' } }
     expect(() => validateProjects([bad], { strict: true })).toThrow(/"x".*titulo\.pt/)

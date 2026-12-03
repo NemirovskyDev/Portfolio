@@ -17,6 +17,8 @@ export type Project = {
   proposito: L10n
   papel: L10n
   stack: string[]
+  /** Up to 3 short facts with numbers ("Built in 1 day"), shown on the stage in place of the stack tags. */
+  numeros?: L10n[]
   status: Status
   links?: { label: string; url: string }[]
   funcionalidades?: L10n[]

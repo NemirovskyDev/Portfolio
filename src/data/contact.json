@@ -1,5 +1,9 @@
 {
   "email": "bernardoborges15@gmail.com",
   "github": "https://github.com/NemirovskyDev",
-  "linkedin": "https://www.linkedin.com/in/bernardo-nemirovsky-b21a4a3b2/"
+  "linkedin": "https://www.linkedin.com/in/bernardo-nemirovsky-b21a4a3b2/",
+  "resume": {
+    "pt": "downloads/curriculo-bernardo-nemirovsky.pdf",
+    "en": "downloads/resume-bernardo-nemirovsky.pdf"
+  }
 }

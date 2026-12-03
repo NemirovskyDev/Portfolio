@@ -55,6 +55,8 @@
   border-radius: 999px;
   font-size: 0.875rem;
 }
+/* facts carry the numbers that matter, so they read a step louder than the stack tags they replace */
+.chapter-facts li { font-weight: 600; font-variant-numeric: tabular-nums; border-color: var(--accent-chapter); }
 .chapter-open {
   justify-self: start;
   min-height: 44px;

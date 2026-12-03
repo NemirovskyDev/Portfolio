@@ -1,13 +1,27 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { act, renderHook } from '@testing-library/react'
 import type { ReactNode } from 'react'
-import { AppStateProvider, useAppState } from './AppState'
+import { AppStateProvider, detectLang, useAppState } from './AppState'
 
 const wrapper = ({ children }: { children: ReactNode }) => <AppStateProvider>{children}</AppStateProvider>
 
 beforeEach(() => {
   localStorage.clear()
   document.documentElement.lang = 'pt-BR'
+})
+
+describe('detectLang', () => {
+  it.each([
+    [['pt-BR', 'en'], 'pt'],
+    [['PT-pt'], 'pt'],
+    [['en-GB', 'pt-BR'], 'en'],
+    [['es-ES', 'pt-BR'], 'pt'], // first supported language in the list wins
+    [['es-ES', 'fr'], 'en'], // nothing supported: English
+    [[], 'pt'],
+    [undefined, 'pt'],
+  ] as const)('%j -> %s', (langs, expected) => {
+    expect(detectLang(langs)).toBe(expected)
+  })
 })
 
 describe('AppState', () => {
@@ -41,6 +55,18 @@ describe('AppState', () => {
       expect(result.current.lang).toBe('en')
     } finally {
       Storage.prototype.setItem = original
+    }
+  })
+
+  it('opens in English on a first visit from a foreign browser, but a saved choice wins', () => {
+    const original = Object.getOwnPropertyDescriptor(navigator, 'languages')!
+    Object.defineProperty(navigator, 'languages', { value: ['en-US', 'en'], configurable: true })
+    try {
+      expect(renderHook(() => useAppState(), { wrapper }).result.current.lang).toBe('en')
+      localStorage.setItem('lang', 'pt')
+      expect(renderHook(() => useAppState(), { wrapper }).result.current.lang).toBe('pt')
+    } finally {
+      Object.defineProperty(navigator, 'languages', original)
     }
   })
 

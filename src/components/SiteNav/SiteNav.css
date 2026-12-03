@@ -2,10 +2,14 @@
 .sitenav-toggle { display: none; }
 .sitenav-list { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .sitenav-link {
+  /* flex centres the label the same way in the section buttons and in the résumé link */
+  display: inline-flex;
+  align-items: center;
   min-height: 44px;
   padding: 0 14px;
   font-weight: 600;
   color: var(--ink);
+  text-decoration: none;
   background: transparent;
   border: 0;
   border-radius: 999px;

@@ -29,6 +29,10 @@ import './Home.css'
 
 // The project window (gallery, video, lightbox) is only needed after a click, so it is not in the first download.
 // It is fetched in the background once the page is idle, so the first click still opens it at once.
+// The projects a recruiter in a hurry should see first, in this order (the AI focus first). An id that no longer exists
+// is simply skipped, so removing a project never breaks the first screen.
+const HIGHLIGHT_IDS = ['to-saindo', 'jarvis', 'orquestrador', 'tradingbot'] as const
+
 const loadModal = () => import('../components/ProjectModal/ProjectModal')
 const ProjectModal = lazy(() => loadModal().then((m) => ({ default: m.ProjectModal })))
 
@@ -55,6 +59,10 @@ export function Home({ projects }: Props) {
   const mode = useCinemaMode()
   const cinema = mode === 'cinema'
   const { project: open, open: openProject, close } = useHashProject(projects)
+  const highlights = useMemo(
+    () => HIGHLIGHT_IDS.flatMap((id) => projects.filter((p) => p.id === id).map((p) => ({ id: p.id, titulo: p.titulo }))),
+    [projects],
+  )
   // the fixed top bar's real height, for the content that must start below it (it grows with enlarged text)
   useHeightVar(() => document.querySelector<HTMLElement>('.topbar'), () => document.documentElement, '--topbar-h')
   useMagnetic() // one delegated listener; also covers the project window, which sits outside <main>
@@ -170,7 +178,7 @@ export function Home({ projects }: Props) {
         </div>
       </header>
       <main ref={main} style={seams}>
-        <Hero colors={colors} projectCount={projects.length} live={cinema} paused={covered} />
+        <Hero colors={colors} projectCount={projects.length} live={cinema} paused={covered} highlights={highlights} onOpenProject={openProject} />
         <About animated={cinema} onOpenProject={openProject} focusSkill={focusSkill} />
         <section id="projetos" aria-label={t('projects.title', lang)}>
           {cinema ? <CinemaStage chapters={chapters} onOpen={openProject} paused={covered} /> : <StaticChapters chapters={chapters} onOpen={openProject} />}

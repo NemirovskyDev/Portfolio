@@ -49,6 +49,8 @@ const dict: Record<string, L10n> = {
   'hero.count': { pt: '{n} projetos', en: '{n} projects' },
   'hero.cta': { pt: 'Ver projetos', en: 'See the projects' },
   'hero.contact': { pt: 'Falar comigo', en: 'Get in touch' },
+  'hero.highlights': { pt: 'Destaques:', en: 'Highlights:' },
+  'chapter.facts': { pt: 'Em números', en: 'By the numbers' },
   'hero.scroll': { pt: 'Role para conhecer', en: 'Scroll to explore' },
   'nav.label': { pt: 'Seções', en: 'Sections' },
   'nav.about': { pt: 'Sobre', en: 'About' },
@@ -56,6 +58,9 @@ const dict: Record<string, L10n> = {
   'nav.contact': { pt: 'Contato', en: 'Contact' },
   'nav.menu': { pt: 'Menu', en: 'Menu' },
   'nav.home': { pt: 'Ir para o início', en: 'Go to the top' },
+  'nav.resume': { pt: 'Currículo', en: 'Résumé' },
+  'resume.download': { pt: 'Baixar currículo', en: 'Download résumé' },
+  'resume.format': { pt: 'PDF, 1 página', en: 'PDF, 1 page' },
   'projects.title': { pt: 'Projetos', en: 'Projects' },
   'contact.title': { pt: 'Vamos conversar', en: "Let's talk" },
   'contact.text': {
