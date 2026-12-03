@@ -51,6 +51,28 @@
         ]
       }
     </script>
+    <!--
+      Painted before the JavaScript arrives (on a phone that takes a second or two): the page opens dark with the name
+      in the middle, like the first screen, instead of the crawler text below as plain stacked lines. The rest of that
+      text stays in the page for search engines and link previews, only hidden from the eye. React replaces it all.
+    -->
+    <style>
+      html, body { margin: 0; color: #f4f2ee; background: #08090c; }
+      .seo-fallback { display: grid; place-content: center; min-height: 100svh; padding: 0 24px; text-align: center; box-sizing: border-box; }
+      .seo-fallback h1 {
+        margin: 0;
+        font-family: 'League Gothic', 'Arial Narrow', sans-serif;
+        /* smaller than the first screen: it must fit even in the wider fallback font, before League Gothic arrives */
+        font-size: min(13vw, 22svh, 9rem);
+        font-weight: 400;
+        line-height: 0.9;
+        text-transform: uppercase;
+      }
+      .seo-fallback > :not(h1) {
+        position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+        clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+      }
+    </style>
   </head>
   <body>
     <noscript>
@@ -60,7 +82,7 @@
     </noscript>
     <!-- Readable by crawlers and link previews; React replaces it on mount -->
     <div id="root">
-      <main>
+      <main class="seo-fallback">
         <h1>Bernardo Nemirovsky</h1>
         <p>
           Estudante de Engenharia de Computação no IBMEC, com foco em Inteligência Artificial, agentes e orquestração
