@@ -151,13 +151,13 @@ Horizontal 16:9 cinematic wide shot of a two-storey Japanese restaurant facade a
 
 ## Festejo: `public/projetos/festejo/`
 
-Sem prompt do Gemini por enquanto: o fundo é o quadro final do vídeo promocional (marca sobre o marinho #0F1B3D, `docs/pitch/festejo-pitch.mp4` do repositório festejo, aos 57 s), a capa é a tela do plano de exemplo no celular (400x600 com escala 2), e os prints e o vídeo (`demo.mp4`, com a legenda gravada na imagem) vêm do site real. Se quiser trocar pelas imagens no estilo do portfólio, estes prompts mantêm o marinho e o dourado da marca:
+Gerados no app do Gemini em 2026-12-06 (escolhidos entre duas opções de cada). A capa foi cortada no centro para 2:3 e o fundo para 16:9. Os prints e o vídeo (`demo.mp4`, com a legenda gravada na imagem) vêm do site real.
 
 Cover:
 ```text
-Vertical 2:3 cinematic poster. A Brazilian backyard at dusk set up for a barbecue party, a string of warm golden fairy lights crossing the frame, a rustic table with a checked cloth and glass jars, a brick grill with glowing embers in the background, deep navy sky (#0F1B3D), golden light (#C9A227) as the only highlight, shallow depth of field, fine film grain. Lower third dark and quiet. No people, no text, no letters, no logos, no watermark.
+Gere uma imagem: pôster cinematográfico vertical, formato 2:3, ângulo baixo e próximo. Em primeiro plano, uma mesa rústica de festa à noite com potes de vidro com velinhas, uma tigela de limões e copos, um varal de luzes douradas desfocado em bokeh no alto, e ao fundo uma churrasqueira de tijolo com brasa brilhando suavemente, num quintal brasileiro. Noite em azul-marinho profundo (#0F1B3D) com luz dourada quente (#C9A227), clima festivo e acolhedor, profundidade de campo rasa, grão de filme fino, aspecto fotográfico. O terço de baixo fica escuro e calmo. Sem pessoas, sem texto, sem letras, sem logotipos, sem marca d'água.
 ```
 Backdrop:
 ```text
-Wide 16:9 cinematic still. The same Brazilian backyard at dusk, string lights in warm gold (#C9A227) running across the upper half, a long rustic table ready for guests, a brick grill with embers far in the background, deep navy shadows (#0F1B3D), the lower half dark and quiet for titles, shallow depth of field, fine film grain. No people, no text, no letters, no logos, no watermark.
+Gere uma imagem: quadro cinematográfico horizontal, formato 16:9, noite fechada. Quintal de uma casa brasileira preparado para uma festa: varais de luzes douradas em zigue-zague (#C9A227) sobre um pátio, uma mesa comprida de madeira posta para a festa, à direita uma churrasqueira de tijolo com brasa laranja suave, algumas plantas tropicais em silhueta. Céu e sombras em azul-marinho muito escuro (#0F1B3D), imagem predominantemente escura e discreta; a metade esquerda e o terço de baixo ficam escuros e calmos, quase pretos, para títulos. Profundidade de campo rasa, grão de filme fino, aspecto fotográfico. Sem pessoas, sem texto, sem letras, sem logotipos, sem marca d'água.
 ```
