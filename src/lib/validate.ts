@@ -60,7 +60,18 @@ function parseDemo(id: string, v: unknown): Demo {
     if (v.legendas !== undefined && !CAPTIONS_PATH.test(legendas)) {
       throw new ProjectError(id, 'demo.legendas', 'must be projetos/<id>/<file>.vtt')
     }
-    return { tipo: 'video', src, poster, legenda: l10n(id, 'demo.legenda', v.legenda), ...(legendas ? { legendas } : {}) }
+    // captions drawn into the video itself (open captions): only `true` is meaningful, anything else is a typo
+    if (v.legendasNoVideo !== undefined && v.legendasNoVideo !== true) {
+      throw new ProjectError(id, 'demo.legendasNoVideo', 'must be true when present')
+    }
+    return {
+      tipo: 'video',
+      src,
+      poster,
+      legenda: l10n(id, 'demo.legenda', v.legenda),
+      ...(legendas ? { legendas } : {}),
+      ...(v.legendasNoVideo === true ? { legendasNoVideo: true as const } : {}),
+    }
   }
   throw new ProjectError(id, 'demo.tipo', "must be 'site' or 'video'")
 }

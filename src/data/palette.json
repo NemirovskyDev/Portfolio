@@ -69,6 +69,11 @@
     "accent": "#d07345",
     "ink": "#f4f2ee"
   },
+  "festejo": {
+    "ground": "#2f2913",
+    "accent": "#a78e2a",
+    "ink": "#f4f2ee"
+  },
   "credits": {
     "ground": "#08090c",
     "ink": "#f4f2ee",

@@ -242,6 +242,14 @@ describe('ProjectModal', () => {
       expect(track).toHaveAttribute('srclang', 'pt')
       expect(track.getAttribute('src')).toContain('projetos/x/demo.vtt')
     })
+
+    it('a video with captions drawn into the picture plays with sound and adds no second track', () => {
+      const demo = { tipo: 'video' as const, src: 'projetos/x/demo.mp4', poster: 'projetos/x/demo.webp', legendasNoVideo: true as const, legenda: { pt: 'Com voz', en: 'With voice' } }
+      renderWithState(<ProjectModal project={{ ...reveste, demo }} onClose={() => {}} />)
+      const el = document.querySelector('video')!
+      expect(el).toHaveProperty('muted', false)
+      expect(el.querySelector('track')).toBeNull()
+    })
   })
 
   it('omits the new sections when the project has no detail fields', () => {

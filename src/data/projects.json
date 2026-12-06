@@ -2694,5 +2694,254 @@
       "tipo": "site",
       "url": "https://jpedroferreira07.github.io/DSGN-AP2-2026-2/"
     }
+  },
+  {
+    "id": "festejo",
+    "categoria": "Sites",
+    "capa": "projetos/festejo/cover.webp",
+    "fundo": "projetos/festejo/backdrop.webp",
+    "titulo": {
+      "pt": "Festejo",
+      "en": "Festejo"
+    },
+    "resumo": {
+      "pt": "Planejador de festas: quatro perguntas e sai um plano completo com compras, orçamento, decoração, fornecedores no mapa e checklist, sem cadastro.",
+      "en": "Party planner: four questions and out comes a full plan with shopping, budget, decoration, suppliers on a map and a checklist, no sign-up."
+    },
+    "proposito": {
+      "pt": "Tirar do chute a organização de uma festa: quanto comprar, quanto vai custar e onde buscar, num plano só que dá para compartilhar.",
+      "en": "Take the guesswork out of throwing a party: how much to buy, what it will cost and where to get it, in one plan you can share."
+    },
+    "papel": {
+      "pt": "Projeto individual: produto, design, front-end, worker de IA e vídeo promocional.",
+      "en": "Solo project: product, design, front-end, AI worker and promo video."
+    },
+    "stack": [
+      "React",
+      "TypeScript",
+      "Vite",
+      "OpenStreetMap",
+      "Claude"
+    ],
+    "numeros": [
+      {
+        "pt": "4 perguntas, 1 plano",
+        "en": "4 questions, 1 plan"
+      },
+      {
+        "pt": "55 testes automatizados",
+        "en": "55 automated tests"
+      },
+      {
+        "pt": "Acessibilidade 100 no Lighthouse",
+        "en": "Accessibility 100 on Lighthouse"
+      }
+    ],
+    "status": "no-ar",
+    "links": [
+      {
+        "label": "Site",
+        "url": "https://festejo-henna.vercel.app"
+      },
+      {
+        "label": "GitHub",
+        "url": "https://github.com/NemirovskyDev/festejo"
+      }
+    ],
+    "funcionalidades": [
+      {
+        "pt": "Quatro perguntas (tipo de festa, convidados, local e orçamento), com uma prévia ao vivo do custo já na página inicial.",
+        "en": "Four questions (type of party, guests, place and budget), with a live cost preview right on the home page."
+      },
+      {
+        "pt": "Compras: quanto de comida e bebida levar, já arredondado para as embalagens do mercado.",
+        "en": "Shopping: how much food and drink to bring, already rounded to the pack sizes sold in stores."
+      },
+      {
+        "pt": "Orçamento dividido por categoria, com aviso se não cabe, dicas de onde economizar e ideias de decoração que cabem na verba.",
+        "en": "Budget split by category, with a warning when it does not fit, tips on where to save and decoration ideas that fit the budget."
+      },
+      {
+        "pt": "Fornecedores reais num raio de 3 km do endereço, num mapa com filtros por tipo.",
+        "en": "Real suppliers within 3 km of the address, on a map with filters by type."
+      },
+      {
+        "pt": "Checklist do que fazer e a partir de quando, contando da data da festa.",
+        "en": "A checklist of what to do and from when, counting back from the party date."
+      },
+      {
+        "pt": "Sem cadastro: o plano fica salvo no navegador e pode ser compartilhado por link ou salvo em PDF.",
+        "en": "No sign-up: the plan is saved in the browser and can be shared by link or saved as a PDF."
+      }
+    ],
+    "comoFunciona": [
+      {
+        "pt": "Quantidades e orçamento saem de regras fixas e testadas, com margem de segurança de 10%: a IA nunca decide quantidades nem preços.",
+        "en": "Quantities and budget come from fixed, tested rules with a 10% safety margin: the AI never decides quantities or prices."
+      },
+      {
+        "pt": "O endereço vira coordenadas no Nominatim, e o Overpass busca salões, açougues, mercados e lojas de festa por perto, tudo no OpenStreetMap.",
+        "en": "The address becomes coordinates through Nominatim, and Overpass finds nearby venues, butchers, markets and party shops, all on OpenStreetMap."
+      },
+      {
+        "pt": "Um worker opcional com o PiAgent (Claude Haiku) sugere a decoração. Ele recebe só tipo de festa, convidados, espaço e verba, e a resposta é validada antes de aparecer.",
+        "en": "An optional worker with PiAgent (Claude Haiku) suggests the decoration. It receives only the type of party, guests, space and budget, and the answer is validated before it shows."
+      },
+      {
+        "pt": "Se o worker cair, demorar ou responder fora do formato, o site usa ideias prontas e ninguém vê erro.",
+        "en": "If the worker is down, slow or answers in the wrong format, the site falls back to ready-made ideas and no one sees an error."
+      },
+      {
+        "pt": "O link de compartilhar leva as respostas no fragmento # da URL, que não é enviado a nenhum servidor.",
+        "en": "The share link carries the answers in the URL's # fragment, which is never sent to any server."
+      }
+    ],
+    "ferramentas": [
+      {
+        "grupo": {
+          "pt": "Site",
+          "en": "Website"
+        },
+        "itens": [
+          "TypeScript",
+          "React 19",
+          "Vite 8",
+          "React Router",
+          "GSAP (ScrollTrigger e SplitText)",
+          "Lenis"
+        ]
+      },
+      {
+        "grupo": {
+          "pt": "Mapa e dados",
+          "en": "Map and data"
+        },
+        "itens": [
+          "Leaflet e react-leaflet",
+          "OpenStreetMap (Nominatim e Overpass)",
+          "zod"
+        ]
+      },
+      {
+        "grupo": {
+          "pt": "IA",
+          "en": "AI"
+        },
+        "itens": [
+          "Claude Haiku",
+          "SDK do pi (PiAgent)",
+          "Node 24"
+        ]
+      },
+      {
+        "grupo": {
+          "pt": "Qualidade e publicação",
+          "en": "Quality and delivery"
+        },
+        "itens": [
+          "Vitest",
+          "oxlint",
+          "Lighthouse",
+          "GitHub Actions",
+          "Vercel"
+        ]
+      },
+      {
+        "grupo": {
+          "pt": "Design e vídeo",
+          "en": "Design and video"
+        },
+        "itens": [
+          "Bricolage Grotesque e Figtree",
+          "React Bits (componentes adaptados)",
+          "HyperFrames (vídeo em HTML e GSAP)",
+          "Gemini TTS (narração)"
+        ]
+      }
+    ],
+    "metodologia": [
+      {
+        "pt": "Produto definido antes do código: público, tom e princípios no PRODUCT.md, sistema de design no DESIGN.md e todos os textos aprovados antes da construção.",
+        "en": "Product defined before code: audience, tone and principles in PRODUCT.md, the design system in DESIGN.md and every piece of copy approved before building."
+      },
+      {
+        "pt": "Regras de negócio puras, sem tela e com testes. As páginas dependem delas, nunca o contrário, e o worker reaproveita o mesmo código.",
+        "en": "Pure business rules, with no UI and with tests. The pages depend on them, never the other way round, and the worker reuses the same code."
+      },
+      {
+        "pt": "Segurança: política de segurança de conteúdo (CSP) e cabeçalhos na Vercel, saída da IA validada com zod e um worker local que o site publicado nunca chama.",
+        "en": "Security: a Content Security Policy and headers on Vercel, AI output validated with zod and a local worker the published site never calls."
+      },
+      {
+        "pt": "Privacidade: sem servidor próprio nem cadastro, e o endereço e a data nunca vão para a IA.",
+        "en": "Privacy: no backend of its own and no sign-up, and the address and date never reach the AI."
+      },
+      {
+        "pt": "Desempenho e acessibilidade medidos no build de produção: 100 em acessibilidade e SEO no Lighthouse, alvos de toque de 44 px e telas testadas de 320 px ao desktop.",
+        "en": "Performance and accessibility measured on the production build: 100 for accessibility and SEO on Lighthouse, 44 px touch targets and screens tested from 320 px to desktop."
+      },
+      {
+        "pt": "Lint, testes e build no GitHub Actions a cada push, e deploy automático na Vercel.",
+        "en": "Lint, tests and build on GitHub Actions on every push, with automatic deploys on Vercel."
+      }
+    ],
+    "desafios": {
+      "pt": "O mais difícil foi depender de um serviço público instável: o Overpass, que acha os fornecedores no mapa, caiu e respondeu 429 várias vezes durante o desenvolvimento. A solução foi uma busca em camadas (cache de 24 h, três servidores e o Nominatim como reserva) e uma cópia fixa de dados reais no plano de exemplo, para a demonstração nunca depender da sorte.",
+      "en": "The hardest part was relying on an unstable public service: Overpass, which finds the suppliers on the map, went down and answered 429 many times during development. The fix was a layered search (a 24 h cache, three servers and Nominatim as a fallback) plus a fixed copy of real data for the example plan, so the demo never depends on luck."
+    },
+    "galeria": [
+      {
+        "src": "projetos/festejo/shot-1.webp",
+        "alt": {
+          "pt": "Página inicial do Festejo com o título e a prévia ao vivo do custo de um churrasco para 40 pessoas",
+          "en": "Festejo home page with the headline and the live cost preview for a barbecue for 40 people"
+        }
+      },
+      {
+        "src": "projetos/festejo/shot-2.webp",
+        "alt": {
+          "pt": "Primeira das quatro perguntas: que festa você vai dar",
+          "en": "First of the four questions: what party are you throwing"
+        }
+      },
+      {
+        "src": "projetos/festejo/shot-3.webp",
+        "alt": {
+          "pt": "Plano de um churrasco para 40 pessoas com custo estimado, convidados, checklist e fornecedores",
+          "en": "Plan for a barbecue for 40 people with estimated cost, guests, checklist and suppliers"
+        }
+      },
+      {
+        "src": "projetos/festejo/shot-4.webp",
+        "alt": {
+          "pt": "Orçamento dividido por categoria, com a folga no orçamento e dicas de onde economizar",
+          "en": "Budget split by category, with the room left in the budget and tips on where to save"
+        }
+      },
+      {
+        "src": "projetos/festejo/shot-5.webp",
+        "alt": {
+          "pt": "Mapa de Botafogo com 35 fornecedores perto e a lista de mercados e bebidas",
+          "en": "Map of Botafogo with 35 nearby suppliers and the list of markets and drink shops"
+        }
+      },
+      {
+        "src": "projetos/festejo/shot-6.webp",
+        "alt": {
+          "pt": "Checklist com as tarefas de um mês antes até o dia da festa",
+          "en": "Checklist with tasks from one month before to the day of the party"
+        }
+      }
+    ],
+    "demo": {
+      "tipo": "video",
+      "src": "projetos/festejo/demo.mp4",
+      "poster": "projetos/festejo/demo.webp",
+      "legendasNoVideo": true,
+      "legenda": {
+        "pt": "Vídeo promocional de 1 minuto, com narração e legendas: um churrasco para 40 pessoas planejado em quatro perguntas.",
+        "en": "One-minute promo video, narrated and captioned in Portuguese: a barbecue for 40 people planned in four questions."
+      }
+    }
   }
 ]

@@ -148,3 +148,16 @@ Backdrop:
 ```text
 Horizontal 16:9 cinematic wide shot of a two-storey Japanese restaurant facade at dusk in Shibuya, hundreds of orange paper lanterns along the roofline, deep blue sky, wet asphalt reflecting the lights, open negative space on the left for text, film grain. No people, no readable text, no logos, no watermark.
 ```
+
+## Festejo: `public/projetos/festejo/`
+
+Sem prompt do Gemini por enquanto: o fundo é o quadro final do vídeo promocional (marca sobre o marinho #0F1B3D, `docs/pitch/festejo-pitch.mp4` do repositório festejo, aos 57 s), a capa é a tela do plano de exemplo no celular (400x600 com escala 2), e os prints e o vídeo (`demo.mp4`, com a legenda gravada na imagem) vêm do site real. Se quiser trocar pelas imagens no estilo do portfólio, estes prompts mantêm o marinho e o dourado da marca:
+
+Cover:
+```text
+Vertical 2:3 cinematic poster. A Brazilian backyard at dusk set up for a barbecue party, a string of warm golden fairy lights crossing the frame, a rustic table with a checked cloth and glass jars, a brick grill with glowing embers in the background, deep navy sky (#0F1B3D), golden light (#C9A227) as the only highlight, shallow depth of field, fine film grain. Lower third dark and quiet. No people, no text, no letters, no logos, no watermark.
+```
+Backdrop:
+```text
+Wide 16:9 cinematic still. The same Brazilian backyard at dusk, string lights in warm gold (#C9A227) running across the upper half, a long rustic table ready for guests, a brick grill with embers far in the background, deep navy shadows (#0F1B3D), the lower half dark and quiet for titles, shallow depth of field, fine film grain. No people, no text, no letters, no logos, no watermark.
+```

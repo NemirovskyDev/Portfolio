@@ -18,7 +18,7 @@ const valid = {
 describe('validateProjects', () => {
   it('accepts every seed project', () => {
     const ids = validateProjects(seed).map((p) => p.id)
-    expect(ids).toEqual(['reveste', 'pkz', 'tabbit', 'to-saindo', 'orquestrador', 'companion', 'ap2', 'bombas', 'b3', 'tradingbot', 'jarvis', 'chat-amigos', 'zenkai'])
+    expect(ids).toEqual(['reveste', 'pkz', 'tabbit', 'to-saindo', 'orquestrador', 'companion', 'ap2', 'bombas', 'b3', 'tradingbot', 'jarvis', 'chat-amigos', 'zenkai', 'festejo'])
   })
 
   it('gives every seed project 1 to 3 facts in both languages', () => {
@@ -90,6 +90,11 @@ describe('validateProjects', () => {
       expect(parse(video)).not.toHaveProperty('legendas')
     })
 
+    it('keeps the flag for captions burned into the video', () => {
+      expect(parse({ ...video, legendasNoVideo: true })).toMatchObject({ legendasNoVideo: true })
+      expect(parse(video)).not.toHaveProperty('legendasNoVideo')
+    })
+
     it.each([
       ['an http site (a frame on an https page would be blocked)', { tipo: 'site', url: 'http://example.com' }],
       ['a script url', { tipo: 'site', url: 'javascript:alert(1)' }],
@@ -103,6 +108,7 @@ describe('validateProjects', () => {
       ['captions outside projetos/', { ...video, legendas: '/etc/x.vtt' }],
       ['captions that are not .vtt', { ...video, legendas: 'projetos/x/demo.srt' }],
       ['captions with .. in the path', { ...video, legendas: 'projetos/../x.vtt' }],
+      ['a burned-in captions flag that is not true', { ...video, legendasNoVideo: 'sim' }],
       ['a demo that is not an object', 'https://example.com'],
     ])('rejects %s', (_, demo) => {
       expect(() => parse(demo)).toThrow(/demo/)
